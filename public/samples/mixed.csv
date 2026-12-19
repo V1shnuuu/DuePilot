@@ -1,0 +1,6 @@
+invoice_ref,customer_ref,customer_name,issue_date,due_date,currency,amount,contact_alias
+EX-001,B-01,"Pine, Paper and Co.",2026-12-01,2026-12-15,INR,1250.35,pine-demo
+EX-002,B-02,North Loom,2026-12-03,2026-12-17,INR,13751.00,loom-demo
+EX-004,B-04,Fold Press,2026-11-31,2026-12-19,INR,1800.00,fold-demo
+EX-005,B-05,Cedar Box,2026-12-01,2026-12-22,USD,400.00,cedar-demo
+EX-006,B-06,Quay Pack,2026-12-01,2026-12-16,INR,2000.00,quay-demo

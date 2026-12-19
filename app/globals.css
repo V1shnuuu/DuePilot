@@ -1,0 +1,88 @@
+/* Raw palette. Components use the semantic names below, never these. */
+:root{
+ --raw-ink:#152C27;--raw-ink-2:#435751;--raw-ink-3:#52615B;--raw-canvas:#F6F4ED;--raw-paper:#FFFDF8;
+ --raw-teal:#0F5D4B;--raw-teal-dark:#0B4639;--raw-mint:#E5F0E7;--raw-ochre:#865010;--raw-ochre-pale:#F5E8CB;
+ --raw-red:#8A2E28;--raw-red-pale:#F5E2DD;--raw-blue:#004AAC;--raw-line:#D5D8CC;--raw-line-strong:#76837C;
+}
+:root{
+ --ink:var(--raw-ink);--ink-soft:var(--raw-ink-2);--ink-muted:var(--raw-ink-3);--canvas:var(--raw-canvas);--surface:var(--raw-paper);
+ --action:var(--raw-teal);--action-strong:var(--raw-teal-dark);--positive-bg:var(--raw-mint);--pending:var(--raw-ochre);--pending-bg:var(--raw-ochre-pale);
+ --critical:var(--raw-red);--critical-bg:var(--raw-red-pale);--focus:var(--raw-blue);--rule:var(--raw-line);--control:var(--raw-line-strong);
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+ --sans:'Source Sans 3 Variable','Segoe UI','Noto Sans','Nirmala UI',sans-serif;--serif:'Source Serif 4 Variable',Georgia,'Noto Serif',serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--canvas)}
+body{margin:0;color:var(--ink);background:var(--canvas);font:400 1rem/1.5 var(--sans);overflow-wrap:break-word}
+h1,h2,h3,p,ul,ol,dl,dd,figure,table,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+legend{padding:0}
+h1{font:600 1.75rem/2.125rem var(--sans);letter-spacing:-.01em}
+h2{font:600 1.1875rem/1.625rem var(--sans)}
+h3{font:600 1rem/1.5rem var(--sans)}
+a{color:var(--action);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+:focus:not(:focus-visible){outline:none}
+small,.small{font-size:.8125rem;line-height:1.125rem;color:var(--ink-muted)}
+.num{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.right{text-align:right}
+.soft{color:var(--ink-soft)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;z-index:60;background:var(--surface);padding:10px 16px}
+.skip:focus{top:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:7px 16px;border:1px solid var(--control);border-radius:6px;background:var(--surface);color:var(--ink);font-weight:600;font-size:.9375rem;line-height:1.375rem;text-decoration:none;cursor:pointer;transition:background-color .12s}
+.btn:hover{background:#F0EEE3}
+.btn.primary{background:var(--action);border-color:var(--action);color:#fff}
+.btn.primary:hover{background:var(--action-strong)}
+.btn.danger{border-color:var(--critical);color:var(--critical)}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--action);padding-inline:8px}
+.btn.quiet:hover{background:var(--positive-bg)}
+.btn[aria-disabled=true],.btn:disabled{background:#ECEAE0;border-color:var(--rule);color:var(--ink-muted);cursor:not-allowed}
+.btn svg{flex:none}
+.link{border:0;background:none;padding:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;text-align:left}
+.link:hover{text-decoration-thickness:2px}
+@media (pointer:coarse){.btn{min-height:44px}.link{min-height:44px}}
+
+.field{display:grid;gap:4px}
+.field>span,.label{font-weight:600;font-size:.9375rem}
+input[type=text],input[type=search],input[type=time],input[type=date],input[type=datetime-local],input:not([type]),select,textarea{min-height:40px;width:100%;padding:7px 10px;border:1px solid var(--control);border-radius:6px;background:var(--surface)}
+input[type=file]{max-width:100%}
+::file-selector-button{font:600 .9375rem/1.375rem var(--sans);min-height:40px;padding:7px 16px;margin-right:12px;border:1px solid var(--control);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+textarea{min-height:88px;resize:vertical}
+input[type=radio],input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--action);flex:none}
+
+table{width:100%;border-collapse:collapse;font-size:.9375rem;line-height:1.375rem}
+th{font-weight:600;font-size:.8125rem;line-height:1.125rem;color:var(--ink-muted);text-align:left;vertical-align:bottom;padding:8px 12px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th.right,td.right{text-align:right}
+th:last-child,td:last-child{padding-right:0}
+.scroll{overflow-x:auto}
+
+.ruled{padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:6px;background:var(--positive-bg);font-size:.9375rem;line-height:1.375rem}
+.note svg{flex:none;margin-top:2px}
+.note.pending{background:var(--pending-bg)}
+.note.critical{background:var(--critical-bg)}
+.note>div{min-width:0;flex:1}
+.state{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.875rem;line-height:1.25rem}
+.state svg{flex:none}
+.state.ok{color:var(--action)}.state.pending{color:var(--pending)}.state.critical{color:var(--critical)}.state.plain{color:var(--ink-soft)}
+.pill{display:inline-block;border:1px solid var(--ink-soft);border-radius:99px;padding:1px 10px;font-size:.8125rem;line-height:1.125rem;font-weight:600;color:var(--ink-soft);white-space:nowrap}
+[role=alert]:empty,[role=status]:empty{position:absolute}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.stack{display:grid;gap:16px;align-content:start}
+.between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
+.empty{padding:32px 0;display:grid;gap:12px;justify-items:start;max-width:58ch}
+details>summary{cursor:pointer;font-weight:600;color:var(--action);min-height:28px}
+
+dialog{border:0;padding:0;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 32px);border-radius:8px;background:var(--surface);color:var(--ink);box-shadow:0 18px 60px rgb(21 44 39/.28);overflow:auto}
+dialog::backdrop{background:rgb(21 44 39/.42)}
+dialog[open]{animation:lift .16s ease-out}
+@keyframes lift{from{opacity:0;translate:0 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (forced-colors:active){.btn,.pill,.note{border:1px solid}}
+@media print{body{background:#fff}.noprint{display:none!important}}

@@ -1,0 +1,230 @@
+{
+  "past": [
+    [
+      "AT-01",
+      "Ashwood Bearings",
+      "2 Jul",
+      "16 Jul",
+      "18 Jul",
+      "28,000",
+      "Late by two days"
+    ],
+    [
+      "AT-02",
+      "Ashwood Bearings",
+      "2 Aug",
+      "16 Aug",
+      "15 Aug",
+      "30,000",
+      "Timely"
+    ],
+    [
+      "AT-03",
+      "Ashwood Bearings",
+      "2 Sep",
+      "16 Sep",
+      "16 Sep",
+      "32,000",
+      "Timely"
+    ],
+    [
+      "AT-04",
+      "Ashwood Bearings",
+      "2 Oct",
+      "16 Oct",
+      "21 Oct",
+      "34,000",
+      "Late by five days"
+    ],
+    [
+      "AT-05",
+      "Ashwood Bearings",
+      "2 Nov",
+      "16 Nov",
+      "19 Nov",
+      "36,000",
+      "Late by three days"
+    ],
+    [
+      "RS-01",
+      "Reed Steel",
+      "1 Aug",
+      "15 Aug",
+      "15 Aug",
+      "19,000",
+      "Timely"
+    ],
+    [
+      "RS-02",
+      "Reed Steel",
+      "1 Sep",
+      "15 Sep",
+      "14 Sep",
+      "20,000",
+      "Timely"
+    ],
+    [
+      "RS-03",
+      "Reed Steel",
+      "1 Oct",
+      "15 Oct",
+      "16 Oct",
+      "21,000",
+      "Late by one day"
+    ],
+    [
+      "RS-04",
+      "Reed Steel",
+      "1 Nov",
+      "15 Nov",
+      "15 Nov",
+      "22,000",
+      "Timely"
+    ],
+    [
+      "DB-01",
+      "Delta Bushings",
+      "31 Jul",
+      "14 Aug",
+      "13 Aug",
+      "9,000",
+      "Timely"
+    ],
+    [
+      "DB-02",
+      "Delta Bushings",
+      "31 Aug",
+      "14 Sep",
+      "14 Sep",
+      "9,400",
+      "Timely"
+    ],
+    [
+      "DB-03",
+      "Delta Bushings",
+      "30 Sep",
+      "14 Oct",
+      "14 Oct",
+      "9,600",
+      "Timely"
+    ],
+    [
+      "DB-04",
+      "Delta Bushings",
+      "31 Oct",
+      "14 Nov",
+      "12 Nov",
+      "9,800",
+      "Timely"
+    ],
+    [
+      "PG-01",
+      "Palm Gears",
+      "1 Sep",
+      "15 Sep",
+      "18 Sep",
+      "11,000",
+      "Late by three days"
+    ],
+    [
+      "PG-02",
+      "Palm Gears",
+      "1 Oct",
+      "15 Oct",
+      "17 Oct",
+      "11,500",
+      "Late by two days"
+    ],
+    [
+      "PG-03",
+      "Palm Gears",
+      "1 Nov",
+      "15 Nov",
+      "20 Nov",
+      "12,000",
+      "Late by five days"
+    ]
+  ],
+  "open": [
+    [
+      "DP-1042",
+      "Ashwood Bearings",
+      "4 Dec",
+      "18 Dec",
+      "42,800",
+      "0",
+      "42,800",
+      "Can schedule an approved early reminder"
+    ],
+    [
+      "DP-1043",
+      "Palm Gears",
+      "1 Dec",
+      "15 Dec",
+      "12,500",
+      "0",
+      "12,500",
+      "Promise through 17 December"
+    ],
+    [
+      "DP-1044",
+      "Lake Tools",
+      "27 Nov",
+      "11 Dec",
+      "8,750",
+      "0",
+      "8,750",
+      "Open dispute over quantity"
+    ],
+    [
+      "DP-1045",
+      "Cove Labels",
+      "4 Dec",
+      "18 Dec",
+      "21,000",
+      "0",
+      "21,000",
+      "First invoice, requires human review"
+    ],
+    [
+      "DP-1046",
+      "Reed Steel",
+      "2 Dec",
+      "16 Dec",
+      "20,000",
+      "3,500",
+      "16,500",
+      "Partial payment already reviewed, fresh residual action available"
+    ],
+    [
+      "DP-1047",
+      "Delta Bushings",
+      "30 Nov",
+      "14 Dec",
+      "9,800",
+      "0",
+      "9,800",
+      "Due today, previous test attempt declined"
+    ],
+    [
+      "DP-1048",
+      "Kiln Works",
+      "7 Dec",
+      "21 Dec",
+      "24,000",
+      "0",
+      "24,000",
+      "Buyer opted out, outside this week"
+    ],
+    [
+      "DP-1049",
+      "Fern Controls",
+      "6 Dec",
+      "20 Dec",
+      "6,650",
+      "0",
+      "6,650",
+      "Buyer reported payment, awaiting review"
+    ]
+  ]
+}

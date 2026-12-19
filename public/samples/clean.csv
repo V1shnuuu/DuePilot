@@ -1,0 +1,4 @@
+invoice_ref,customer_ref,customer_name,issue_date,due_date,currency,amount,contact_alias
+EX-001,B-01,"Pine, Paper and Co.",2026-12-01,2026-12-15,INR,1250.35,pine-demo
+EX-002,B-02,North Loom,2026-12-03,2026-12-17,INR,13750.99,loom-demo
+EX-003,B-03,Willow Caps,2026-12-04,2026-12-18,INR,0.01,

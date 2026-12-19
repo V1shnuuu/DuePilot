@@ -1,0 +1,2 @@
+'use client'
+export default function Failed({reset}:{error:Error,reset:()=>void}){return <div className="stack" role="alert" style={{maxWidth:560}}><h1>This page could not load</h1><p>Your saved records are unaffected. Try again in a moment.</p><p className="row"><button type="button" className="btn primary" onClick={reset}>Try again</button><a className="btn" href="/collections">Go to Collections</a></p></div>}

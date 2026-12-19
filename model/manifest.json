@@ -1,0 +1,47 @@
+{
+  "version": "issue-v1",
+  "seed": 241219,
+  "buyers": 500,
+  "start": "2024-01-01",
+  "end": "2026-07-01",
+  "scenarios": {
+    "replicate": 241220,
+    "drift": 241221,
+    "thin": 241222,
+    "low_delay": 241223,
+    "gaps": 241224,
+    "terms": 241225,
+    "delayed": 241226
+  },
+  "features": [
+    "log_matured",
+    "smoothed",
+    "recent",
+    "delay",
+    "log_open",
+    "term",
+    "log_ratio",
+    "delay_missing"
+  ],
+  "windows": {
+    "prior": "2024-07-01",
+    "train": "2025-07-01",
+    "select": "2025-10-01",
+    "policy": "2026-01-01",
+    "test": "2026-06-01"
+  },
+  "C": [
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "decision": {
+    "primaryK": 5,
+    "minDays": 30,
+    "minCovered": 100,
+    "bootstrap": 1500,
+    "rule": "Both labels, constrained policy days only. Lower bound of 95% paired day bootstrap vs calendar > 0 and precision >= history. Fall back on holdout or replicate regression, convergence failure or missing evidence. Relative ranking only.",
+    "calibration": "Uncalibrated. Never display operational probabilities."
+  }
+}

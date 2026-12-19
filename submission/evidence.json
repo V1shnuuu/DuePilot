@@ -1,0 +1,106 @@
+{
+ "generated": "2026-12-19T09:05:04.139Z",
+ "build": "Tsk4U3sTgYYWWaZZ8O1QO",
+ "model": "fbb1567497472dcd4ade6ea85c4a2262c7eab4e568dc2adc2983afb7ae3f3246",
+ "claims": [
+  {
+   "id": "flow",
+   "statement": "A fictional invoice can go from list to reminder to confirmed test payment, and the balance falls once.",
+   "category": "measured software",
+   "source": "Harborline sample",
+   "command": "npm run verify",
+   "evidence": "submission/test-results.md",
+   "limit": "One machine, one browser engine, simulated payment."
+  },
+  {
+   "id": "amounts",
+   "statement": "₹1,42,000 becomes ₹99,200 after one payment of ₹42,800, and stays there when the event repeats.",
+   "category": "measured software",
+   "source": "Harborline sample",
+   "command": "npm run verify",
+   "evidence": "submission/images/04-paid-history-1440.png",
+   "limit": "Fictional amounts."
+  },
+  {
+   "id": "tests",
+   "statement": "Automated checks: 357 passed, 0 failed, 0 skipped.",
+   "category": "measured software",
+   "source": "Build Tsk4U3sTgYYWWaZZ8O1QO",
+   "command": "npm run verify",
+   "evidence": "submission/test-results.md",
+   "limit": "A check covers the stated outcome only."
+  },
+  {
+   "id": "ranking",
+   "statement": "Five daily picks were paid late 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone.",
+   "category": "measured on synthetic data",
+   "source": "Seed 241219, issue-v1",
+   "command": "npm run model",
+   "evidence": "submission/model-card.md",
+   "limit": "Our own generator. No real buyers."
+  },
+  {
+   "id": "history",
+   "statement": "The gain over payment history alone is not established: −0.2 to +3.4 points.",
+   "category": "measured on synthetic data",
+   "source": "Seed 241219",
+   "command": "npm run model",
+   "evidence": "submission/model-card.md",
+   "limit": "95% interval, resampled by day."
+  },
+  {
+   "id": "drift",
+   "statement": "When habits reverse the model loses to due date, 46.5% against 59.5%.",
+   "category": "measured on synthetic data",
+   "source": "Scenario drift",
+   "command": "npm run model",
+   "evidence": "submission/model-card.md",
+   "limit": "One scenario."
+  },
+  {
+   "id": "payment",
+   "statement": "Payments and messages are simulated inside the app.",
+   "category": "simulated",
+   "source": "Payment simulator and internal inbox",
+   "command": "npm run demo",
+   "evidence": "docs/architecture.md",
+   "limit": "No provider, bank or messaging service was used."
+  },
+  {
+   "id": "price",
+   "statement": "A ₹799 plan could leave ₹439 a month before acquisition and fixed costs.",
+   "category": "hypothesis",
+   "source": "Cost sketch",
+   "command": "none",
+   "evidence": "submission/validation.md",
+   "limit": "Every input is assumed."
+  },
+  {
+   "id": "value",
+   "statement": "DuePilot may save staff time and shorten payment delays.",
+   "category": "pending",
+   "source": "Two-cycle pilot",
+   "command": "none",
+   "evidence": "submission/validation.md",
+   "limit": "Not tested with any business."
+  },
+  {
+   "id": "hosting",
+   "statement": "A public address for the prototype.",
+   "category": "pending",
+   "source": "none",
+   "command": "none",
+   "evidence": "docs/deployment.md",
+   "limit": "Hosting was not authorised."
+  },
+  {
+   "id": "video",
+   "statement": "A silent captioned recording of the running app.",
+   "category": "measured software",
+   "source": "Build Tsk4U3sTgYYWWaZZ8O1QO, 103 seconds",
+   "command": "npm run record",
+   "evidence": "submission/walkthrough.md",
+   "limit": "Local file. Not uploaded."
+  }
+ ]
+}

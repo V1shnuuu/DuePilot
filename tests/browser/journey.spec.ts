@@ -1,0 +1,90 @@
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
+import {test,expect,call,fits,panel,refs,rows,strip,total,type Page} from './kit'
+const shots='submission/images',index:string[][]=[]
+mkdirSync(shots,{recursive:true})
+async function capture(page:Page,name:string,scene:string){
+ await page.mouse.move(5,500);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250)
+ const v=page.viewportSize()!,r=await page.request.get('/api/v1/revision'),clock=new Date((await r.json()).data.clock+19800000).toISOString().slice(0,16).replace('T',' ')+' IST'
+ await page.screenshot({path:shots+'/'+name+'.png'});index.push([name+'.png',v.width+' × '+v.height,clock,scene])
+}
+test.use({deviceScaleFactor:2})
+test('DP-001 DP-087 DP-066 DP-071 A01 A02 A05 A13 A18 A19 A22 A24 A25 · the whole judge journey reconciles at every step',async({page,context})=>{
+ test.setTimeout(90_000)
+ const outside:string[]=[];context.on('request',r=>{const h=new URL(r.url()).hostname;if(h&&h!=='127.0.0.1')outside.push(h)})
+ await page.goto('/')
+ await page.getByRole('button',{name:'Open sample business'}).click()
+ await expect(total(page)).toHaveText('₹1,42,000');await expect(page.getByText('8 open invoices')).toBeVisible()
+ for(const x of ['₹1,09,250','₹51,900','₹8,750'])await expect(page.getByText(x).first()).toBeVisible()
+ for(const [day,amount] of [['Mon 14','₹9,800'],['Tue 15','₹12,500'],['Wed 16','₹16,500'],['Fri 18','₹63,800'],['Sun 20','₹6,650']])await expect(strip(page).getByRole('button',{name:new RegExp(day+' Dec, '+amount)})).toBeVisible()
+ for(const day of ['Thu 17','Sat 19'])await expect(strip(page).getByRole('button',{name:new RegExp(day+' Dec, ₹0, nothing due')})).toBeVisible()
+ expect(await refs(page)).toEqual(['DP-1047','DP-1042','DP-1046','DP-1045'])
+ const top=(await page.getByRole('heading',{name:'Next to follow up'}).boundingBox())!.y
+ expect(top).toBeGreaterThan(240);expect(top).toBeLessThan(300)
+ expect((await rows(page).last().boundingBox())!.y).toBeLessThan(900)
+ await capture(page,'01-queue-baseline-1440','Opening list, recommended order')
+
+ await strip(page).getByRole('button',{name:/Fri 18/}).click()
+ expect(await refs(page)).toEqual(['DP-1042','DP-1045']);await expect(page.getByTestId('scope')).toContainText('₹63,800')
+ await page.getByRole('button',{name:'Clear day filter'}).click()
+ await rows(page).getByRole('link',{name:'Ashwood Bearings',exact:true}).click()
+ await expect(panel(page).getByText('Three of five previous invoices were paid after their due dates.')).toBeVisible()
+ await expect(panel(page).getByText('This invoice is ₹10,800 above the previous median of ₹32,000.')).toBeVisible()
+ await expect(panel(page).getByRole('button',{name:'Review reminder'})).toBeInViewport()
+ await capture(page,'02-explanation-1440','Ashwood Bearings selected, evidence and next action')
+ await page.getByRole('button',{name:'Compare ordering'}).click()
+ await expect(rows(page).nth(1)).toContainText('From third to second');await expect(rows(page).nth(2)).toContainText('From second to third')
+ await page.getByRole('button',{name:'Compare ordering'}).click()
+
+ await panel(page).getByRole('button',{name:'Review reminder'}).click()
+ const dialog=page.getByRole('dialog')
+ await expect(dialog.getByText('Invoice DP-1042 for ₹42,800 is due on 18 Dec 2026.')).toBeVisible()
+ await expect(dialog.getByText('Moved from Sat 19 Dec · 10:30 IST to the next office opening')).toBeVisible()
+ await capture(page,'06-review-reminder-1440','The exact message and two times, before approval')
+ await dialog.getByRole('button',{name:'Approve 2 reminders'}).click()
+ await expect(dialog.getByText('Reminders scheduled for Mon 14 Dec · 10:30 IST and Mon 21 Dec · 10:30 IST.')).toBeVisible()
+ await dialog.getByRole('button',{name:'Done'}).click()
+ await page.getByRole('button',{name:'Advance 30 min'}).click()
+ await expect(rows(page).nth(1)).toContainText('Next Mon 21 Dec')
+ await expect.poll(async()=>(await call(page,'inbox')).items.length).toBe(1)
+
+ const desk=await context.newPage();await desk.goto('/inbox')
+ await expect(desk.getByText('Hello Ashwood Bearings, Harborline Industrial Supplies here.')).toBeVisible()
+ const [pay]=await Promise.all([context.waitForEvent('page'),desk.getByRole('button',{name:'Review test invoice, DP-1042'}).click()])
+ await pay.setViewportSize({width:390,height:844})
+ await expect(pay.getByText('Demo only. No real money moves.')).toBeVisible()
+ for(const text of ['Harborline Industrial Supplies','18 Dec 2026'])expect((await pay.getByText(text).first().boundingBox())!.y).toBeLessThan(260)
+ await expect(pay.getByRole('navigation')).toHaveCount(0);expect(new URL(pay.url()).search).toBe('')
+ await fits(pay);await capture(pay,'03-checkout-390','Buyer page for DP-1042 at phone width')
+ await pay.getByRole('button',{name:'Start test payment'}).click()
+ await expect(pay.getByText('Waiting for test payment confirmation')).toBeVisible();await expect(pay.getByText('Paid in sandbox')).toHaveCount(0)
+ expect((await call(page,'collections')).total).toBe(14200000)
+ await pay.getByRole('button',{name:'Simulate successful test payment'}).click()
+ await expect(pay.getByText('TEST RECEIPT',{exact:true})).toBeVisible();await expect(pay.getByRole('heading',{name:'Paid in sandbox'})).toBeFocused()
+ await capture(pay,'07-receipt-390','Buyer receipt after the confirmed test payment')
+ const receipt=(await pay.getByText(/^TP-/).textContent())!
+
+ // The staff tab was never reloaded.
+ await expect(total(page)).toHaveText('₹99,200');await expect(page.getByTestId('change')).toHaveText('Down ₹42,800 from ₹1,42,000')
+ await expect(page.getByText('7 open invoices')).toBeVisible();await expect(page.getByText('₹66,450').first()).toBeVisible()
+ await expect(strip(page).getByRole('button',{name:/Fri 18 Dec, ₹21,000/})).toBeVisible()
+ expect(await refs(page)).toEqual(['DP-1047','DP-1046','DP-1045'])
+ await expect(page.getByTestId('settled')).toContainText('1 upcoming reminder cancelled');await expect(page.getByTestId('settled')).toContainText(receipt)
+ await expect(page.getByTestId('announcer')).toHaveText('₹42,800 recorded in sandbox for Ashwood Bearings, DP-1042. Paid in full. Outstanding balance is now ₹99,200.')
+ await page.evaluate(()=>{const w=window as unknown as {said:number};w.said=0;new MutationObserver(()=>w.said++).observe(document.querySelector('[data-testid=announcer]')!,{childList:true,characterData:true,subtree:true})})
+ await page.waitForTimeout(4500) // two more background reads must not announce it again
+ expect(await page.evaluate(()=>(window as unknown as {said:number}).said)).toBe(0)
+ await expect(panel(page).getByText('Paid in sandbox').first()).toBeVisible();await expect(panel(page).getByText('Upcoming reminder cancelled',{exact:true})).toBeVisible()
+ await page.evaluate(()=>scrollTo(0,0));await capture(page,'04-paid-history-1440','After the confirmed test payment, balance and history')
+ await panel(page).getByRole('button',{name:'Replay the same event'}).click()
+ await expect(panel(page).getByText('Outstanding balance before and after: ₹99,200.')).toBeVisible();await expect(total(page)).toHaveText('₹99,200')
+
+ await call(page,'demo/advance',{minutes:7*1440});await call(page,'demo/process',{})
+ expect((await call(page,'inbox')).items).toHaveLength(1) // nothing more was ever delivered
+ await page.getByRole('link',{name:'Model evidence'}).first().click()
+ await expect(page.getByRole('heading',{name:'If you could contact five buyers a day'})).toBeVisible()
+ await expect(page.getByText('Mon 21 Dec · 10:30 IST').first()).toBeVisible();await capture(page,'05-evidence-report-1440','Model evidence page')
+ await page.goto('/imports');await page.getByLabel('CSV file').setInputFiles('public/samples/mixed.csv');await page.getByRole('button',{name:'Match columns'}).click();await expect(page.getByRole('button',{name:/^Import /})).toBeVisible();await page.evaluate(()=>scrollTo(0,0));await capture(page,'08-import-1440','A file with mistakes, checked before anything is saved')
+ expect(outside).toEqual([])
+ const build=readFileSync('.next/BUILD_ID','utf8').trim()
+ writeFileSync(shots+'/index.md','# Image index\n\nCaptured by `tests/browser/journey.spec.ts` from the running app with the Harborline sample. Chromium emulation, not a physical phone. Build `'+build+'`.\n\n| File | Viewport | Sample clock | Scene |\n|---|---|---|---|\n'+index.sort((a,b)=>a[0]<b[0]?-1:1).map(r=>'| '+['['+r[0]+']('+r[0]+')',...r.slice(1)].join(' | ')+' |').join('\n')+'\n')
+})

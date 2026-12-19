@@ -1,0 +1,22 @@
+'use client'
+import {useState} from 'react'
+import Strip from './Strip'
+import {Mark,Note,State} from './ui'
+import {money} from './words'
+import type {Collections} from '../server/view'
+import s from './pages.module.css'
+const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const week=(totals:number[],held:number[],high:number[]=[],from=14)=>({today:'2026-12-'+from,end:'2026-12-'+(from+6),ordering:'model',weekTotal:totals.reduce((a,b)=>a+b,0),weekCount:totals.filter(Boolean).length,week:totals.map((total,i)=>({date:'2026-12-'+(from+i),label:days[i]+' '+(from+i)+' Dec',total,held:held[i]??0,high:high[i]??0,count:total?1:0}))}) as unknown as Collections
+export default function Specimens({pairs}:{pairs:{use:string,fore:string,back:string,a:string,b:string,ratio:number,need:number}[]}){
+ const [day,setDay]=useState('')
+ const strips:[string,Collections][]=[['High band and a hold on the same day',week([980000,1250000,1650000,0,6380000,0,665000],[0,1250000,0,0,2100000,0,665000],[0,0,0,0,2140000])],['One paisa beside a large balance',week([1,0,0,0,123456789,0,0],[],[],7)],['Nothing due all week',week([0,0,0,0,0,0,0],[],[],21)]]
+ return <main style={{maxWidth:980,margin:'0 auto',padding:'32px 20px 64px'}} className={s.page}>
+  <header className={s.head}><Mark size={32}/><h1>The Arrival Ledger</h1><p className="soft">Style guide. Amounts on this page are examples, not workspace data.</p></header>
+  <section className={s.section}><h2 className="ruled">Colour</h2><div className="scroll"><table><thead><tr><th>Use</th><th>Tokens</th><th>Sample</th><th className="right">Contrast</th><th className="right">Needs</th></tr></thead><tbody>{pairs.map(p=><tr key={p.use}><td>{p.use}</td><td><code>--{p.a}</code> on <code>--{p.b}</code></td><td>{p.need<4.5?<span style={{display:'inline-block',width:92,height:26,verticalAlign:'middle',background:p.back,border:'2px solid '+p.fore}}/>:<span style={{background:p.back,color:p.fore,padding:'2px 10px',border:'1px solid '+p.fore}}>₹1,42,000</span>}</td><td className="right num">{p.ratio.toFixed(2)}</td><td className="right num">{p.need}</td></tr>)}</tbody></table></div></section>
+  <section className={s.section}><h2 className="ruled">Type</h2><p style={{font:'500 2.5rem/2.875rem var(--serif)'}} className="num">{money(14200000)}</p><p className="small">Primary figure, 40/46 Source Serif 4. Everything else is Source Sans 3.</p><h1>Page heading 28/34</h1><h2>Section title 19/26</h2><p>Body 16/24. Amounts keep their paise: <span className="num">{money(123456789)}</span>, <span className="num">{money(1)}</span>.</p><p className="small">Secondary 13/18</p></section>
+  <section className={s.section}><h2 className="ruled">Actions</h2><div className="row"><button className="btn primary">Primary</button><button className="btn">Secondary</button><button className="btn danger">Destructive</button><button className="btn quiet">Quiet</button><button className="link">Text action</button><button className="btn" aria-disabled>Unavailable</button><span className="small">Always paired with the reason.</span></div></section>
+  <section className={s.section}><h2 className="ruled">States</h2><div className="row"><State tone="ok">Paid in sandbox</State><State tone="pending">Waiting for test payment confirmation</State><State tone="critical">Needs a fix</State><State tone="plain">Due in 4 days</State><span className="pill">Demo mode</span></div><Note>Reminder scheduled for Mon 14 Dec · 10:30 IST.</Note><Note tone="pending">Needs review. The balance changed since approval.</Note><Note tone="critical">This record changed. Review the latest details before confirming.</Note></section>
+  {strips.map(([label,data])=><section key={label} className={s.section}><h2 className="ruled">Collection strip: {label.toLowerCase()}</h2><Strip data={data} day={day} onDay={setDay} scale={Math.max(...data.week.map(d=>d.total))} onRescale={()=>{}}/></section>)}
+  <section className={s.section}><h2 className="ruled">Long and missing content</h2><div className={s.stacked}><table className={s.paper}><tbody><tr><td><b>Sri Venkateswara Precision Engineering, Tooling and Allied Components Private Limited</b></td><td className="num">Fri 18 Dec</td><td className="right num"><b>{money(1234567890)}</b></td></tr><tr><td><b>Cove Labels</b></td><td>Not enough payment history</td><td className="right num"><b>{money(1)}</b></td></tr></tbody></table></div></section>
+ </main>
+}

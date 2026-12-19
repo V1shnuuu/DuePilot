@@ -1,0 +1,50 @@
+{
+  "name": "duepilot",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=26.14 <27"
+  },
+  "type": "module",
+  "scripts": {
+    "prepare:demo": "tsx scripts/setup.ts",
+    "seed": "tsx scripts/setup.ts",
+    "dev": "node scripts/run.mjs dev",
+    "demo": "node scripts/run.mjs demo",
+    "build": "next build --webpack",
+    "worker": "tsx worker/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app components domain server worker scripts tests",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "verify": "node scripts/check.mjs",
+    "verify:fresh": "node scripts/fresh.mjs",
+    "record": "node scripts/record.mjs",
+    "load": "node scripts/load.mjs",
+    "release:pack": "node scripts/pack.mjs",
+    "model": "node scripts/python.mjs model/train.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/source-serif-4": "5.3.2",
+    "csv-parse": "7.0.3",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsx": "4.23.16",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "marked": "18.4.2",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

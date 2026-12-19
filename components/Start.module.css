@@ -1,0 +1,15 @@
+.page{min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;max-width:1120px;margin:auto;padding:24px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--ink)}
+.brand{display:flex;gap:8px;align-items:center;font-weight:650;font-size:1.1875rem}
+.body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 72px;align-content:center;padding:48px 0}
+.lead{display:grid;gap:20px;align-content:start}
+.lead h1{font:500 2.5rem/2.875rem var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.lead>p:not(:last-child){font-size:1.0625rem;line-height:1.625rem;color:var(--ink-soft);max-width:54ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.actions button{min-height:44px}
+.morning ol{counter-reset:n}
+.morning li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;padding:12px 0;border-bottom:1px solid var(--rule)}
+.morning li::before{content:counter(n);grid-row:span 2;font-variant-numeric:tabular-nums;font-weight:600;color:var(--action)}
+.morning li span{color:var(--ink-soft);font-size:.9375rem;line-height:1.375rem}
+.foot{font-size:.8125rem;line-height:1.125rem;color:var(--ink-muted);border-top:1px solid var(--rule);padding-top:12px}
+@media (max-width:860px){.body{grid-template-columns:minmax(0,1fr);align-content:start;padding:32px 0}.page{padding:16px}.lead h1{font-size:2rem;line-height:2.375rem}}
