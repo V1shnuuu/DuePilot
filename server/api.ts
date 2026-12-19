@@ -105,7 +105,8 @@ export const routes:Route[]=[
   requireThat(f instanceof File,'Choose a CSV file.')
   requireThat(f.size<=2000000,'File exceeds 2,000,000 bytes. Split it into smaller CSVs.',413,'too_large')
   const parsed=readCsv(new Uint8Array(await f.arrayBuffer()))
-  const mapping=read(z.record(z.string(),z.string()),JSON.parse(String(form.get('mapping')??'{}')))
+  let columns:unknown;try{columns=JSON.parse(String(form.get('mapping')??'{}'))}catch{throw new Problem(422,'invalid','The column choices could not be read. Match the columns again.')}
+  const mapping=read(z.record(z.string(),z.string()),columns)
   return {data:act(c,'import-preview',s=>previewCsv(s.t,s.actor,parsed,mapping,form.get('history')==='true'))}
  }},
  {method:'POST',path:'imports/:id/commit',who:'staff',about:'Save a preview in one step. Safe to retry with the same key.',run:c=>{
@@ -177,14 +178,15 @@ export async function handle(req:Request):Promise<Response>{
    const size=Number(req.headers.get('content-length')??0)
    if(path==='imports/preview'){
     requireThat(size<=2100000,'File exceeds 2,000,000 bytes. Split it into smaller CSVs.',413,'too_large')
-    body=await req.formData()
+    try{body=await req.formData()}catch{throw new Problem(400,'form','Choose a CSV file and try again.')}
    }else{
     requireThat(size<=20000,'That request is too large.',413,'too_large')
     const raw=await req.text()
     try{body=raw?JSON.parse(raw):null}catch{throw new Problem(400,'json','The request could not be read. Reload and try again.')}
    }
   }
-  const out=await route.r.run({req,url,id:decodeURIComponent(route.m![1]??''),s,buyer:readCookie(req,BUYER),body})
+  let id='';try{id=decodeURIComponent(route.m![1]??'')}catch{return fail(404,'unavailable','Nothing is available at this address.')}
+  const out=await route.r.run({req,url,id,s,buyer:readCookie(req,BUYER),body})
   const h=new Headers(headers)
   for(const c of out.cookies??[])h.append('Set-Cookie',c)
   if(out.text!==undefined){

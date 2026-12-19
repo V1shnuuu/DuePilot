@@ -42,6 +42,8 @@ export default function Collections({data,start}:{data:Data,start:Start}){
  const opener=useRef<HTMLElement|null>(null),heldRef=useRef<HTMLDetailsElement>(null),search=useRef<HTMLInputElement>(null)
  if(peak>scale)setScale(peak)
 
+ // Keeps anything typed into the search box while the page was still loading.
+ useEffect(()=>{const typed=search.current?.value;if(typed&&typed!==start.q)setQ(typed)},[start.q])
  useEffect(()=>{
   const p=new URLSearchParams()
   if(day)p.set('day',day);if(q)p.set('q',q);if(sort!==fallback)p.set('sort',sort);if(compare)p.set('compare','1');if(open)p.set('invoice',open)
@@ -65,6 +67,9 @@ export default function Collections({data,start}:{data:Data,start:Start}){
  const calendar=[...list].sort((a,b)=>a.from-b.from),before=new Map(calendar.map((r,i)=>[r.ref,i+1])),after=new Map(list.map((r,i)=>[r.ref,i+1]))
  const rows=sort==='recommended'?list:sort==='due'?calendar:[...list].sort((a,b)=>b.remaining-a.remaining||a.from-b.from)
  const moved=list.some(r=>before.get(r.ref)!==after.get(r.ref)),filtered=!!(day||q.trim()),sum=(l:QueueRow[])=>l.reduce((n,r)=>n+r.remaining,0)
+ // Very long books are listed in part, so a day takes its figures from the strip and not from the rows on screen.
+ const dated=day&&!q.trim()?data.week.find(d=>d.date===day):null,scope=dated??{count:list.length+held.length,total:sum(list)+sum(held)}
+ const heldScope=filtered?{count:held.length,total:sum(held)}:{count:data.heldCount,total:data.held},cut=data.reviewableCount>data.candidates.length||data.heldCount>data.onHold.length
  const news=data.settled.filter(x=>!dismissed.includes(x.receipt)),received=news.reduce((n,x)=>n+x.amount,0)
  const showHeld=heldOpen||(filtered&&held.length>0&&!list.length)
 
@@ -86,7 +91,7 @@ export default function Collections({data,start}:{data:Data,start:Start}){
    <div className={s.figure}>
     <p className={s.label}>Outstanding balance</p>
     <p className={s.total+' num'} data-testid="outstanding">{money(data.total)}</p>
-    <p className="small">{plural(data.count,'open invoice')}</p>{received>0&&<p className="small" data-testid="change">Down <span className="num">{money(received)}</span> from <span className="num">{money(data.total+received)}</span></p>}
+    <p className="small">{plural(data.count,'open invoice')}</p>{received>0&&!news.some(x=>x.importedAfter)&&<p className="small" data-testid="change">Down <span className="num">{money(received)}</span> from <span className="num">{money(data.total+received)}</span></p>}
     <dl className={s.aside}>
      <div><dt>On hold</dt><dd>{data.heldCount?<button type="button" className="link num" onClick={showHold}>{money(data.held)}<span className="sr"> on hold, {plural(data.heldCount,'invoice')}. Show them</span></button>:<span className="num">{money(0)}</span>} <span className="small">{plural(data.heldCount,'invoice')}, not chased</span></dd></div>
      <div><dt>Overdue</dt><dd><span className="num">{money(data.overdue)}</span> <span className="small">{plural(data.overdueCount,'invoice')}</span></dd></div>
@@ -99,7 +104,7 @@ export default function Collections({data,start}:{data:Data,start:Start}){
    <section className={s.queue} aria-labelledby="next-title">
     <div className={s.title}>
      <h2 id="next-title" tabIndex={-1}>Next to follow up</h2>
-     <p className="small" data-testid="scope">{filtered?<>{day&&<>Due {dateLabel(day,true)} · </>}{plural(list.length+held.length,'invoice')} · <span className="num">{money(sum(list)+sum(held))}</span></>:<>{plural(data.reviewableCount,'invoice')} · <span className="num">{money(data.reviewable)}</span></>}</p>
+     <p className="small" data-testid="scope">{filtered?<>{day&&<>Due {dateLabel(day,true)} · </>}{plural(scope.count,'invoice')} · <span className="num">{money(scope.total)}</span></>:<>{plural(data.reviewableCount,'invoice')} · <span className="num">{money(data.reviewable)}</span></>}</p>
      {day&&<button type="button" className="link small" onClick={()=>setDay('')}>Clear day filter</button>}
     </div>
     <div className={s.tools}>
@@ -126,7 +131,7 @@ export default function Collections({data,start}:{data:Data,start:Start}){
      {rows.slice(0,shown).map((r,i)=>line(r,i+1))}
     </div>}
     {rows.length>shown&&<p><button type="button" className="btn" onClick={()=>setShown(shown+50)}>Show 50 more</button> <span className="small">Showing {shown} of {rows.length}</span></p>}
-    {data.reviewableCount>data.candidates.length&&!filtered&&<p className="small">The first {data.candidates.length} of {data.reviewableCount} are listed here. <Link href="/invoices?status=open">Search all open invoices</Link></p>}
+    {cut&&<p className="small">{filtered?'This long book is listed in part, so some matches may be missing here.':data.reviewableCount>data.candidates.length?'The first '+data.candidates.length+' of '+data.reviewableCount+' are listed here.':'The first '+data.onHold.length+' of '+data.heldCount+' on hold are listed here.'} <Link href="/invoices?status=open">Search all open invoices</Link></p>}
     {!rows.length&&<div className={s.none}>
      {!filtered?<p>Nothing needs a reminder right now.{data.heldCount>0&&' '+plural(data.heldCount,'invoice')+' on hold, '+money(data.held)+'.'}</p>
       :held.length?<p>{day&&!q.trim()?'Everything due '+dateLabel(day,true)+' is on hold.':'Every match is on hold.'} {money(sum(held))} stays outstanding but is not chased.</p>
@@ -134,7 +139,7 @@ export default function Collections({data,start}:{data:Data,start:Start}){
     </div>}
 
     {held.length>0&&<details ref={heldRef} className={s.held} open={showHeld} onToggle={e=>{const now=e.currentTarget.open;if(now!==showHeld)setHeldOpen(now)}}>
-     <summary><span>On hold</span><span className="soft">{plural(held.length,'invoice')} · <span className="num">{money(sum(held))}</span></span></summary>
+     <summary><span>On hold</span><span className="soft">{plural(heldScope.count,'invoice')} · <span className="num">{money(heldScope.total)}</span></span></summary>
      <div role="table" aria-label="Invoices on hold" className={s.table}>
       <div role="row" className="sr"><span role="columnheader">Buyer and invoice</span><span role="columnheader">Due</span><span role="columnheader">Outstanding</span><span role="columnheader">Reason</span><span role="columnheader">Next action</span></div>
       {held.slice(0,heldShown).map((r,i)=>line(r,i+1))}

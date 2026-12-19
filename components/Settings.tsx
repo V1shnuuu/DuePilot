@@ -2,12 +2,12 @@
 import Link from 'next/link'
 import {useRef,useState} from 'react'
 import {useLive} from './Shell'
-import {api,Dialog,Note,Problem,State,useAction,useFresh} from './ui'
+import {api,Dialog,Note,Problem,State,useAction,useFresh,useReady} from './ui'
 import s from './pages.module.css'
 type P={opens:string,closes:string,slot:string,paused:boolean,rev:number}
 type M={version:string,enabled:boolean,cutoff:string}|null
 export default function Settings({policy,owner,templates,model,mode}:{policy:P,owner:boolean,templates:{stage:string,text:string}[],model:M,mode:string}){
- const {refresh,announce}=useLive(),a=useAction(),w=useAction(),z=useAction()
+ const ready=useReady(),{refresh,announce}=useLive(),a=useAction(),w=useAction(),z=useAction()
  const [p,setP]=useState(policy),[note,setNote]=useState(''),[text,setText]=useState('Hello {customer}, invoice {invoice} for {balance} is due on {due_date}.'),[checked,setChecked]=useState(''),[asking,setAsking]=useState<''|'sample'|'empty'>(''),reset=useRef(false)
  useFresh(policy.rev,()=>setP(policy))
  const dirty=p.opens!==policy.opens||p.closes!==policy.closes||p.slot!==policy.slot
@@ -21,7 +21,7 @@ export default function Settings({policy,owner,templates,model,mode}:{policy:P,o
   const r=await z.act('reset',()=>api('demo/reset',{confirm:true,mode:asking}))
   if(r){try{sessionStorage.clear()}catch{/* nothing stored */}window.location.replace('/collections')}else reset.current=false
  }
- const time=(k:'opens'|'closes'|'slot',label:string)=><label className="field"><span>{label}</span><input type="time" required disabled={!owner} value={p[k]} onChange={e=>setP({...p,[k]:e.target.value})}/></label>
+ const time=(k:'opens'|'closes'|'slot',label:string)=><label className="field"><span>{label}</span><input type="time" required disabled={!owner||!ready} value={p[k]} onChange={e=>setP({...p,[k]:e.target.value})}/></label>
  return <div className={s.page+' '+s.narrow} style={{gap:32}}>
   <h1>Settings</h1>
   <section className={s.section} aria-labelledby="policy"><h2 id="policy" className="ruled">Reminder rules</h2>

@@ -100,7 +100,7 @@ test('DP-062 · on the second page, closing the panel returns focus and scroll',
  const r=await page.request.post('/api/v1/imports/preview',{multipart:{file:{name:'a.csv',mimeType:'text/csv',buffer:Buffer.from(csv)},mapping:'{}',history:'false'}})
  await call(page,'imports/'+(await r.json()).data.previewId+'/commit',{requestKey:crypto.randomUUID()})
  await call(page,'customers/bulk/contact',{consent:true,rev:(await call(page,'customers/bulk')).rev});await page.reload()
- await page.getByRole('button',{name:'Show 50 more'}).click();const link=rows(page).nth(57).getByRole('link').first();await link.focus()
+ await page.getByRole('button',{name:'Show 50 more'}).click();const link=rows(page).nth(57).getByRole('link').first();await link.focus();await expect(link).toBeInViewport() // WebKit scrolls to focus a moment later.
  const y=await page.evaluate(()=>scrollY);expect(y).toBeGreaterThan(500)
  await page.keyboard.press('Enter');await expect(panel(page).getByRole('heading',{name:'What is open?'})).toBeVisible()
  await page.keyboard.press('Escape');await expect(link).toBeFocused();expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(80)

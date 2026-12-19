@@ -1,7 +1,7 @@
 'use client'
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {CircleCheck} from 'lucide-react'
-import {api,ApiError,longDate,Note,Problem,State,useAction} from './ui'
+import {api,ApiError,longDate,Note,Problem,State,useAction,useReady} from './ui'
 import {clockLabel,dateLabel,money} from './words'
 import s from './Pay.module.css'
 
@@ -15,7 +15,7 @@ function Frame({children}:{children:React.ReactNode}){return <div className={s.p
 
 export default function Pay({first}:{first:Bill}){
  const [bill,setBill]=useState(first),[gone,setGone]=useState(false),[method,setMethod]=useState<Method>(first.attempt?.method==='Hosted checkout'?'Hosted checkout':'UPI'),[part,setPart]=useState(false),[amount,setAmount]=useState(''),[fieldError,setFieldError]=useState(''),[slowId,setSlow]=useState(''),[said,setSaid]=useState('')
- const {busy,error,setError,act}=useAction(),head=useRef<HTMLHeadingElement>(null),input=useRef<HTMLInputElement>(null)
+ const {busy,error,setError,act}=useAction(),ready=useReady(),head=useRef<HTMLHeadingElement>(null),input=useRef<HTMLInputElement>(null)
  const attempt=bill.attempt?.state==='pending'?bill.attempt:null
  const load=useCallback(async()=>{
   try{const b=await api<Bill>('buyer/invoice');setBill(b);return b}
@@ -34,7 +34,7 @@ export default function Pay({first}:{first:Bill}){
  if(bill.receipt)return <Receipt bill={bill} head={head}/>
 
  async function start(e:React.FormEvent){
-  e.preventDefault();setFieldError('')
+  e.preventDefault();setFieldError('');setSaid('')
   if(part){const n=rupees(amount);if(!(n>0)||n>bill.remaining){setFieldError(n>bill.remaining?'Enter '+money(bill.remaining)+' or less.':'Enter an amount like 18000 or 1250.35.');input.current?.focus();return}}
   await act('start',async()=>{await api('buyer/intents',{method,...(part?{amount:amount.trim()}:{})});await load()})
  }
@@ -76,7 +76,7 @@ export default function Pay({first}:{first:Bill}){
     <label><input type="radio" name="part" checked={part} onChange={()=>{setPart(true);requestAnimationFrame(()=>input.current?.focus())}}/>Part of it</label>
     {part&&<label className="field" style={{paddingLeft:30}}><span>Amount in rupees</span><input ref={input} inputMode="decimal" autoComplete="off" value={amount} aria-invalid={!!fieldError} aria-describedby={fieldError?'amount-error':undefined} onChange={e=>{setAmount(e.target.value);setFieldError('')}}/>{fieldError&&<b id="amount-error" className={s.bad}>{fieldError}</b>}</label>}
    </fieldset>
-   <button className="btn primary" aria-disabled={!!busy}>{busy==='start'?'Starting…':'Start test payment'}</button>
+   <button className="btn primary" disabled={!ready} data-wait={!ready||undefined} aria-disabled={!!busy}>{busy==='start'?'Starting…':'Start test payment'}</button>
    <p className="small">No fee in this demo. Never enter real bank or card details here.</p>
    <Problem error={error}>{error&&(error.status===409||error.code==='offline')&&<button type="button" className="link" onClick={()=>{setError(null);check()}}>Check payment status</button>}</Problem>
   </form>}

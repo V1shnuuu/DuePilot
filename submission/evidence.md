@@ -1,6 +1,6 @@
 # What each claim rests on
 
-Build `Tsk4U3sTgYYWWaZZ8O1QO`. Model `fbb156749747`. Checks finished 2026-12-19T09:05:04.139Z.
+Build `icGx04GdVDezNbEKd3Wgw`. Model `fbb156749747`. Checks finished 2026-12-19T14:28:48.312Z.
 
 ## The problem, mapped to the product
 
@@ -17,7 +17,7 @@ Build `Tsk4U3sTgYYWWaZZ8O1QO`. Model `fbb156749747`. Checks finished 2026-12-19T
 |---|---|---|---|---|
 | A fictional invoice can go from list to reminder to confirmed test payment, and the balance falls once. | measured software | Harborline sample | [test-results.md](test-results.md) | One machine, one browser engine, simulated payment. |
 | ₹1,42,000 becomes ₹99,200 after one payment of ₹42,800, and stays there when the event repeats. | measured software | Harborline sample | [images/04-paid-history-1440.png](images/04-paid-history-1440.png) | Fictional amounts. |
-| Automated checks: 357 passed, 0 failed, 0 skipped. | measured software | Build Tsk4U3sTgYYWWaZZ8O1QO | [test-results.md](test-results.md) | A check covers the stated outcome only. |
+| Automated checks: 377 passed, 0 failed, 0 skipped. | measured software | Build icGx04GdVDezNbEKd3Wgw | [test-results.md](test-results.md) | A check covers the stated outcome only. |
 | Five daily picks were paid late 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone. | measured on synthetic data | Seed 241219, issue-v1 | [model-card.md](model-card.md) | Our own generator. No real buyers. |
 | The gain over payment history alone is not established: −0.2 to +3.4 points. | measured on synthetic data | Seed 241219 | [model-card.md](model-card.md) | 95% interval, resampled by day. |
 | When habits reverse the model loses to due date, 46.5% against 59.5%. | measured on synthetic data | Scenario drift | [model-card.md](model-card.md) | One scenario. |
@@ -25,7 +25,7 @@ Build `Tsk4U3sTgYYWWaZZ8O1QO`. Model `fbb156749747`. Checks finished 2026-12-19T
 | A ₹799 plan could leave ₹439 a month before acquisition and fixed costs. | hypothesis | Cost sketch | [validation.md](validation.md) | Every input is assumed. |
 | DuePilot may save staff time and shorten payment delays. | pending | Two-cycle pilot | [validation.md](validation.md) | Not tested with any business. |
 | A public address for the prototype. | pending | none | [docs/deployment.md](../docs/deployment.md) | Hosting was not authorised. |
-| A silent captioned recording of the running app. | measured software | Build Tsk4U3sTgYYWWaZZ8O1QO, 103 seconds | [walkthrough.md](walkthrough.md) | Local file. Not uploaded. |
+| A silent captioned recording of the running app. | measured software | Build icGx04GdVDezNbEKd3Wgw, 103 seconds | [walkthrough.md](walkthrough.md) | Local file. Not uploaded. |
 
 ## Release gates
 

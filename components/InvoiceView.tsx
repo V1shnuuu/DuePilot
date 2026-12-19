@@ -111,7 +111,7 @@ function Evidence({d,compact}:{d:Detail,compact:boolean}){
  const enough=f.n>=3,live=f.status==='Supported'&&f.enabled
  return <section className={s.block} aria-labelledby="why">
   <h3 id="why" ref={title} tabIndex={-1} className="ruled">Why this estimate?</h3>
-  {!enough&&<p>{f.n?'Only '+plural(f.n,'earlier invoice')+' had an outcome, so this buyer is not ranked by the model. It follows its due date.':'This is the first invoice for this buyer. There is not enough payment history to rank it with the model, so it follows its due date.'} Check the amount and contact yourself before you approve a reminder.</p>}
+  {!enough&&<p>{f.n?'Only '+plural(f.n,'earlier invoice')+' had an outcome, so this buyer is not ranked by the model. It follows its due date.':d.imported?'This invoice was imported after it was issued, so no estimate was made that day. It follows its due date.':'This is the first invoice for this buyer. There is not enough payment history to rank it with the model, so it follows its due date.'} Check the amount and contact yourself before you approve a reminder.</p>}
   {enough&&!live&&<p>The estimate is not used for this invoice. It follows its due date. The payment history below is still accurate.</p>}
   {f.reasons.length>0&&<ol className={s.evidence}>{f.reasons.slice(0,3).map(r=><li key={r}>{r}</li>)}</ol>}
   {enough&&live&&!f.current&&<p className="small">This invoice is {d.due<d.today?'past its due date':'due today'}, so its place comes from the date, not the estimate.</p>}

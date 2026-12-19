@@ -107,7 +107,7 @@ test('A23 A23.4 DP-098 · ₹18,000 through the checkout page leaves exactly ₹
  await page.getByRole('link',{name:'View payment history'}).click();await expect(panel(page).getByText('Part payment recorded in sandbox')).toBeVisible();expect((await call(page,'inbox')).items[0].link).toBe('closed')
 })
 test('A24.1 A24.4 DP-091 · a dropped reply after confirmation still settles once',async({page})=>{
- await sample(page);const pay=await buyer(page);const start=pay.getByRole('button',{name:'Start test payment'});await start.focus();await pay.keyboard.press('Enter')
+ await sample(page);const pay=await buyer(page);const start=pay.getByRole('button',{name:'Start test payment'});await expect(start).toBeEnabled();await start.focus();await pay.keyboard.press('Enter')
  let n=0;await pay.route('**/outcomes',async r=>{if(n++)await r.continue();else{await r.fetch();await r.abort()}})
  const go=pay.getByRole('button',{name:'Simulate successful test payment'});await go.focus();await pay.keyboard.press('Enter');await pay.getByRole('button',{name:'Check receipt'}).click()
  await expect(pay.getByRole('heading',{name:'Paid in sandbox'})).toBeFocused();expect((await call(page,'collections')).total).toBe(9920000)

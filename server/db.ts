@@ -30,8 +30,9 @@ let db:DatabaseSync|undefined
 export const connection=()=>db??=open()
 export function disconnect(){db?.close();db=undefined}
 export type Row=Record<string,any>
-export const one=(q:string,...v:SQLInputValue[])=>connection().prepare(q).get(...v) as Row|undefined
-export const many=(q:string,...v:SQLInputValue[])=>connection().prepare(q).all(...v) as Row[]
+// node:sqlite rows have no prototype, and a page cannot pass those to the browser. Copy them once, here.
+export const one=(q:string,...v:SQLInputValue[])=>{const r=connection().prepare(q).get(...v);return r&&{...r} as Row}
+export const many=(q:string,...v:SQLInputValue[])=>connection().prepare(q).all(...v).map(r=>({...r})) as Row[]
 export const run=(q:string,...v:SQLInputValue[])=>connection().prepare(q).run(...v)
 export function tx<T>(f:()=>T,write=true):T{
  const c=connection()

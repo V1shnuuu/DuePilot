@@ -1,6 +1,6 @@
 import {one,many,workspace,invoice,found,hash,type Row} from './db'
 import {holds,blockers,model} from './book'
-import {policy,timing} from './jobs'
+import {gap,policy,scheduled,timing} from './jobs'
 import {addDays,civil,clockLabel,compareRef,csv,dateLabel,distance,instant,money,requireThat} from '../domain/core'
 import {appointment,guard,slotNames,offset,type Slot} from '../domain/policy'
 import {infer,type Model} from '../domain/predict'
@@ -36,7 +36,7 @@ export function collections(t:string){
   const planned=js.filter(j=>['planned','leased','deferred'].includes(j.state)),last=js.filter(j=>j.state==='delivered').at(-1),review=js.findLast(j=>j.state==='review'||j.state==='failed')
   const supported=i.due>today&&usable()&&i.status==='Supported'&&i.signal!==null
   const group=i.due<today?0:i.due===today?1:supported?2:3
-  const history=i.due<=today?{text:i.n?i.late+' of '+i.n+' past invoices paid late':'No earlier invoices',state:'observed'}
+  const history=i.due<=today?{text:i.n?i.late+' of '+i.n+' past invoices paid late':i.batch?'Imported after issue. Sorted by date':'No earlier invoices',state:'observed'}
    :i.status==='Supported'||i.status==='Predictor preview'?{text:i.late+' of '+i.n+' past invoices paid late',state:supported?'supported':'preview'}
    :{text:i.status==='Retrospective import'?'Imported after issue. Sorted by date':i.status==='Model unavailable'?'Estimate unavailable. Sorted by date':'Not enough payment history',state:'limited'}
   return {ref:i.ref as string,buyer:i.buyer as string,name:i.name as string,due:i.due as string,dueText:dueText(i.due,today),face:i.face as number,remaining:i.remaining as number,partial:i.remaining<i.face,pending:!!i.pending,
@@ -57,7 +57,8 @@ export function collections(t:string){
  const inWeek=rows.filter(r=>r.due>=today&&r.due<=end),late=rows.filter(r=>r.due<today)
  const settled=many(`SELECT a.ref,l.name,a.amount,a.receipt,a.at,l.remaining,l.due FROM allocation a JOIN ledger l USING(t,ref) WHERE a.t=? AND a.origin='simulator' AND a.seen>=? ORDER BY a.rowid DESC LIMIT 5`,t,instant(today))
   .map(a=>({ref:a.ref as string,name:a.name as string,amount:a.amount as number,receipt:a.receipt as string,remaining:a.remaining as number,due:a.due as string,time:clockLabel(a.at),
-   cancelled:one("SELECT count(*) n FROM job WHERE t=? AND ref=? AND state='cancelled' AND completed>=?",t,a.ref,a.at)!.n as number}))
+   cancelled:one("SELECT count(*) n FROM job WHERE t=? AND ref=? AND state='cancelled' AND reason='Paid in sandbox' AND completed>=?",t,a.ref,a.at)!.n as number,
+   importedAfter:!!one("SELECT 1 FROM audit WHERE t=? AND kind='Import complete' AND seq>(SELECT max(seq) FROM audit WHERE t=? AND ref=? AND kind='Test receipt' AND reason LIKE ?)",t,t,a.ref,a.receipt+' %')}))
  const all=one('SELECT count(*) n FROM invoice WHERE t=?',t)!.n as number
  const expose=({signal:_signal,...r}:typeof rows[number])=>({...r,from:place.get(r.ref)??0,to:rank.get(r.ref)??0})
  return {rev:w.rev as number,now:now as number,nowText:clockLabel(now),today,end,total:total(rows),count:rows.length,paid:all-rows.length,invoices:all,
@@ -93,11 +94,11 @@ export function detail(t:string,ref:string,role:string){
   .map(a=>({amount:a.amount as number,origin:a.origin as string,receipt:a.receipt as string,at:a.at as number,time:clockLabel(a.at)}))
  const jobs=many('SELECT id,slot,state,at,nominal,approved,amount,reason,attempts,completed FROM job WHERE t=? AND ref=? ORDER BY at,rowid',t,ref)
   .map(j=>({id:j.id as string,slot:j.slot as Slot,state:j.state as string,amount:j.amount as number,reason:j.reason?say(j.reason):null,attempts:j.attempts as number,slotName:slotNames[j.slot as Slot],time:clockLabel(j.at),done:j.completed?clockLabel(j.completed):null}))
- const {count,previous}=timing(t,i)
+ const {count,previous}=timing(t,i),live=scheduled(t,ref)
  const slots=(Object.keys(slotNames) as Slot[]).map(key=>{
   const a=appointment(i.due,key,p,now),used=jobs.find(j=>j.slot===key&&['planned','leased','deferred','delivered'].includes(j.state))
   const g=guard({now:a.at,due:i.due,slot:key,policy:{...p,paused:0},remaining:i.remaining,changed:false,blockers:[],count,previous})
-  const problem=used?(used.state==='delivered'?'Already delivered':'Already scheduled'):a.expired?'No office day left before the due date':g.state!=='ready'?g.reasons[0]+'. Next possible '+clockLabel(g.next):null
+  const problem=used?(used.state==='delivered'?'Already delivered':'Already scheduled'):a.expired?'No office day left before the due date':count+live.length>=3?'Three reminders is the limit':g.state!=='ready'?g.reasons[0]+'. Next possible '+clockLabel(g.next):live.some(j=>Math.abs(j.at-a.at)<gap)?'Within 48 hours of a scheduled reminder':null
   return {key,name:slotNames[key],early:offset[key]<0,time:clockLabel(a.at),moved:a.at!==a.nominal?'Moved from '+clockLabel(a.nominal):null,problem}
  })
  const simulated=allocations.some(a=>a.origin==='simulator')
@@ -114,7 +115,7 @@ export function detail(t:string,ref:string,role:string){
    factors:facts.result?factors(facts.result.contributions):[],high:!!model&&f.signal!==null&&f.signal>=model.threshold,enabled:usable(),current:i.due>today,digest:String(f.digest).slice(0,12)}:null,
   allocations,jobs,slots,deliveries:count as number,exceptions,links:one('SELECT count(*) n FROM access WHERE t=? AND ref=? AND revoked IS NULL AND expires>? AND amount=?',t,ref,now,i.remaining)!.n as number,
   others:many('SELECT ref,remaining,due FROM ledger WHERE t=? AND buyer=? AND ref<>? AND remaining>0 AND void=0 ORDER BY due LIMIT 10',t,i.buyer,ref) as {ref:string,remaining:number,due:string}[],
-  hours:{opens:p.opens,closes:p.closes,slot:p.slot},cancelled:one("SELECT count(*) n FROM job WHERE t=? AND ref=? AND state='cancelled'",t,ref)!.n as number,
+  hours:{opens:p.opens,closes:p.closes,slot:p.slot},cancelled:one("SELECT count(*) n FROM job WHERE t=? AND ref=? AND state='cancelled' AND reason='Paid in sandbox'",t,ref)!.n as number,
   eventCount:one('SELECT count(*) n FROM audit WHERE t=? AND ref=?',t,ref)!.n as number,
   ...activity(t,{ref,limit:8})}
 }
@@ -143,7 +144,7 @@ const kinds:Record<string,string>={
 }
 const estimates:Record<string,string>={'Residual reviewed':'Remaining balance reviewed','Test receipt':'Test receipt issued','Supported':'Estimate recorded at issue','Predictor preview':'Estimate recorded at issue','Not enough history':'No estimate. Too few past invoices','Missing coverage':'No estimate. History is incomplete','Retrospective import':'No estimate. Imported after issue','Model unavailable':'No estimate. Model unavailable'}
 export function activity(t:string,q:{ref?:string,kind?:string,cursor?:string,limit?:number}={}){
- const size=Math.min(Math.max(q.limit??30,1),100),filter=kinds[q.kind??'']??'1'
+ const size=Math.min(Math.max(q.limit??30,1),100),filter=Object.hasOwn(kinds,q.kind??'')?kinds[q.kind!]:'1'
  const key=hash(JSON.stringify([q.ref??'',q.kind??''])).slice(0,8)
  let after:[number,number]|null=null
  if(q.cursor){
@@ -162,7 +163,7 @@ export type Activity=ReturnType<typeof activity>
 export function invoices(t:string,q:{q?:string,status?:string,cursor?:string,limit?:number}={}){
  const today=civil(workspace(t).clock),size=Math.min(Math.max(q.limit??25,1),100),term='%'+(q.q??'').trim().slice(0,80).replace(/[\\%_]/g,c=>'\\'+c)+'%'
  const filters:Record<string,string>={all:'1',open:'remaining>0 AND void=0',overdue:"remaining>0 AND void=0 AND due<'"+today+"'",partial:'remaining>0 AND remaining<face',paid:'remaining=0'}
- const status=q.status&&q.status in filters?q.status:'all',key=hash(term+status).slice(0,8)
+ const status=q.status&&Object.hasOwn(filters,q.status)?q.status:'all',key=hash(term+status).slice(0,8)
  let after:string[]|null=null
  if(q.cursor){after=q.cursor.split('~');requireThat(after.length===3&&after[0]===key,'That page belongs to a different search. Start again.')}
  const base=`FROM ledger WHERE t=? AND ${filters[status]} AND (ref LIKE ? ESCAPE '\\' OR name LIKE ? ESCAPE '\\')`
@@ -177,27 +178,29 @@ export function invoices(t:string,q:{q?:string,status?:string,cursor?:string,lim
 export function customers(t:string){
  const today=civil(workspace(t).clock),held=new Map<string,Set<string>>()
  for(const h of many('SELECT i.buyer,h.kind FROM hold h JOIN invoice i USING(t,ref) WHERE h.t=? AND h.resolved IS NULL AND (h.untilDate IS NULL OR h.untilDate>=?)',t,today))held.set(h.buyer,(held.get(h.buyer)??new Set()).add(h.kind))
- return many(`SELECT buyer,name,alias,consent,count(*) n,sum(remaining>0) open,sum(remaining) total,sum(CASE WHEN due<? THEN remaining ELSE 0 END) overdue FROM ledger WHERE t=? AND void=0 GROUP BY buyer ORDER BY total DESC,name LIMIT 500`,today,t)
+ return many(`SELECT buyer,name,alias,consent,count(*) n,sum(remaining>0) open,sum(remaining) total,sum(CASE WHEN due<? THEN remaining ELSE 0 END) overdue FROM ledger WHERE t=? AND void=0 GROUP BY buyer ORDER BY total DESC,name`,today,t)
   .map(c=>({buyer:c.buyer as string,name:c.name as string,n:c.n as number,open:c.open as number,total:c.total as number,overdue:c.overdue as number,
    contact:!c.alias?'No sample contact':c.consent?'Reminders allowed':'Opted out',held:[...(held.get(c.buyer)??[])]}))
 }
 export function customer(t:string,buyer:string){
  const c=found(one('SELECT * FROM customer WHERE t=? AND buyer=?',t,buyer)),now=workspace(t).clock,today=civil(now)
- const rows=many('SELECT l.ref,l.issue,l.due,l.face,l.remaining,l.status,l.signal,(SELECT max(at) FROM allocation a WHERE a.t=l.t AND a.ref=l.ref) last FROM ledger l WHERE l.t=? AND l.buyer=? AND l.void=0 ORDER BY l.due DESC,l.ref LIMIT 200',t,buyer)
- const open=rows.filter(r=>r.remaining>0),past=rows.filter(r=>!r.remaining)
- return {buyer,name:c.name as string,alias:mask(c.alias),consent:!!c.consent,rev:c.rev as number,today,total:open.reduce((s,r)=>s+r.remaining,0) as number,
+ const rows=many('SELECT l.ref,l.issue,l.due,l.face,l.remaining,l.status,l.signal,(SELECT max(at) FROM allocation a WHERE a.t=l.t AND a.ref=l.ref) last FROM ledger l WHERE l.t=? AND l.buyer=? AND l.void=0 ORDER BY l.due DESC,l.ref',t,buyer)
+ // Totals count every invoice. Only the lists are cut to 200: the oldest open bills and the latest settled ones.
+ const unpaid=rows.filter(r=>r.remaining>0).reverse(),settled=rows.filter(r=>!r.remaining),open=unpaid.slice(0,200),past=settled.slice(0,200)
+ return {buyer,name:c.name as string,alias:mask(c.alias),consent:!!c.consent,rev:c.rev as number,today,total:unpaid.reduce((s,r)=>s+r.remaining,0) as number,openCount:unpaid.length,pastCount:settled.length,pastLate:settled.filter(r=>civil(r.last)>r.due).length,
   open:open.map(r=>({ref:r.ref as string,due:r.due as string,face:r.face as number,remaining:r.remaining as number,dueText:dueText(r.due,today),why:blockers({...r,alias:c.alias,consent:c.consent},holds(t,r.ref,now)).map(say)})),
   past:past.map(r=>{const days=distance(civil(r.last),r.due);return {ref:r.ref as string,issue:r.issue as string,due:r.due as string,face:r.face as number,paid:civil(r.last),late:days>0,outcome:days>0?'Late by '+plural(days,'day'):'On time'}}),
-  top:open.filter(r=>r.status==='Supported'&&r.due>today).sort((a,b)=>b.signal-a.signal)[0]?.ref as string|undefined}
+  top:unpaid.filter(r=>r.status==='Supported'&&r.due>today).sort((a,b)=>b.signal-a.signal)[0]?.ref as string|undefined}
 }
 export type Customer=ReturnType<typeof customer>
 
 export function inbox(t:string){
  const now=workspace(t).clock as number
- return {nowText:clockLabel(now),items:many('SELECT d.*,c.name,l.remaining FROM delivery d JOIN customer c USING(t,buyer) JOIN ledger l ON l.t=d.t AND l.ref=d.ref WHERE d.t=? ORDER BY d.at DESC,d.rowid DESC LIMIT 100',t).map(d=>{
+ return {nowText:clockLabel(now),count:one('SELECT count(*) n FROM delivery WHERE t=?',t)!.n as number,items:many('SELECT d.*,c.name,l.remaining FROM delivery d JOIN customer c USING(t,buyer) JOIN ledger l ON l.t=d.t AND l.ref=d.ref WHERE d.t=? ORDER BY d.at DESC,d.rowid DESC LIMIT 100',t).map(d=>{
   const a=found(one('SELECT * FROM access WHERE t=? AND id=?',t,d.id))
   return {id:d.id as string,ref:d.ref as string,name:d.name as string,to:mask(d.alias),body:d.body as string,time:clockLabel(d.at),expires:clockLabel(a.expires),paid:!d.remaining,link:(a.revoked?'closed':a.expires<=now?'expired':a.amount!==d.remaining?'outdated':'active') as 'closed'|'expired'|'outdated'|'active'}
- }),waiting:many("SELECT j.ref,j.at,j.state,j.reason,j.slot,c.name FROM job j JOIN invoice i USING(t,ref) JOIN customer c ON c.t=i.t AND c.buyer=i.buyer WHERE j.t=? AND j.state IN ('planned','leased','deferred','review','failed','expired') ORDER BY j.at LIMIT 50",t)
+ }),waiting:many(`SELECT j.ref,j.at,j.state,j.reason,j.slot,c.name FROM job j JOIN invoice i USING(t,ref) JOIN customer c ON c.t=i.t AND c.buyer=i.buyer WHERE j.t=? AND (j.state IN ('planned','leased','deferred') OR j.state IN ('review','failed','expired')
+  AND (SELECT remaining FROM ledger l WHERE l.t=j.t AND l.ref=j.ref)>0 AND NOT EXISTS(SELECT 1 FROM job n WHERE n.t=j.t AND n.ref=j.ref AND n.series<>j.series AND n.rowid>j.rowid)) ORDER BY j.state IN ('planned','leased','deferred') DESC,j.at LIMIT 50`,t)
   .map(j=>({ref:j.ref as string,name:j.name as string,state:j.state as string,reason:j.reason?say(j.reason):null,time:clockLabel(j.at),slotName:slotNames[j.slot as Slot]}))}
 }
 export type Inbox=ReturnType<typeof inbox>

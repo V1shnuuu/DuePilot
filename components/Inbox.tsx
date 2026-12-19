@@ -24,7 +24,7 @@ export default function Inbox({data}:{data:Data}){
   <Problem error={error}>{error&&<Link href="/invoices">Review invoice status</Link>}</Problem>
   {url&&<p role="status">Your browser blocked the new tab. <a href={url} target="_blank" rel="noreferrer">Open the buyer page</a></p>}
   <div className={s.columns}>
-   <section aria-labelledby="delivered"><div className={'ruled between'}><h2 id="delivered">Delivered</h2><span className="small">{plural(data.items.length,'message')}</span></div>
+   <section aria-labelledby="delivered"><div className={'ruled between'}><h2 id="delivered">Delivered</h2><span className="small">{plural(data.count,'message')}{data.count>data.items.length&&', latest '+data.items.length+' shown'}</span></div>
     {!data.items.length&&<div className="empty"><p>No messages yet. Approve a reminder in Collections, then move the sandbox clock to its time.</p><Link className="btn" href="/collections">Go to Collections</Link></div>}
     <ul>{data.items.map(m=><li key={m.id} className={s.message}>
      <div className="between"><h3>{m.name}</h3><span className="small num">{m.time}</span></div>

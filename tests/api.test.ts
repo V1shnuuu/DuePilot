@@ -106,3 +106,49 @@ test('DP-105 · an operator records a dispute, the owner resolves it, and both s
  const events=(await c.get('activity?ref=DP-1042')).data.events.map((e:any)=>e.kind);assert.ok(events.includes('Quantity dispute resolved'));assert.ok(events.some((k:string)=>/^Quantity dispute/.test(k)&&!/resolved/.test(k)))
  await c.post('demo/advance',{minutes:30});await c.post('demo/process');assert.equal((await c.get('inbox')).data.items.length,0)
 })
+async function load(c:C,rows:string[],extra:Record<string,string>={},header=head){
+ const p=await c.upload([header,...rows].join('\n'),extra),r=await c.post('imports/'+p.data.previewId+'/commit',{requestKey:crypto.randomUUID()})
+ assert.equal(r.status,200);return r.data
+}
+const plan=async(c:C,ref:string,slotKeys:string[],time?:string)=>{const p=await c.post('invoices/'+ref+'/reminder-preview',{slotKeys,...(time?{time}:{})});return p.status===200?c.post('invoices/'+ref+'/schedules',{previewId:p.data.previewId,requestKey:crypto.randomUUID()}):p}
+test('Malformed requests are refused clearly and never as a server fault',async()=>{
+ const c=await staffed(),one=head+'\n'+row('A1')
+ assert.equal((await c.upload(one,{mapping:'{broken'})).status,422);assert.equal((await c.post('imports/preview',{not:'a form'})).status,400)
+ for(const p of ['invoices/%','invoices/%E0%A4%A','customers/%'])assert.equal((await c.get(p)).status,404)
+ for(const p of ['invoices?status=constructor','activity?kind=constructor','invoices?status=toString'])assert.equal((await c.get(p)).status,200)
+})
+test('A fourth reminder or one within 48 hours of a scheduled one is refused before approval',async()=>{
+ const c=await staffed();assert.equal((await plan(c,'DP-1042',['early4','first'])).status,200);assert.equal((await plan(c,'DP-1042',['early2'])).status,200)
+ const r=await plan(c,'DP-1042',['last']);assert.equal(r.status,409);assert.match(r.error.message,/limit/)
+ assert.ok((await c.get('invoices/DP-1042')).data.slots.every((s:{problem:string|null})=>s.problem))
+ await c.post('invoices/DP-1042/cancel');assert.equal((await plan(c,'DP-1042',['early4'],'17:00')).status,200)
+ const close=await plan(c,'DP-1042',['early2'],'09:00');assert.equal(close.status,409);assert.match(close.error.message,/48 hours/)
+})
+test('The inbox drops a stopped reminder once it is approved again or the invoice is paid',async()=>{
+ const c=await staffed();await plan(c,'DP-1042',['early4','first']);await c.post('invoices/DP-1042/holds',{kind:'paused'})
+ const states=async()=>(await c.get('inbox')).data.waiting.map((w:{state:string})=>w.state)
+ assert.deepEqual(await states(),['review','review']);const h=(await c.get('invoices/DP-1042')).data.holds[0].id
+ await c.post('holds/'+h+'/resolve',{disposition:'Buyer contacted'});await plan(c,'DP-1042',['early4','first']);assert.deepEqual(await states(),['planned','planned'])
+})
+test('A receipt counts only the reminders that the payment cancelled',async()=>{
+ const c=await staffed();await plan(c,'DP-1042',['early2','first']);await c.post('invoices/DP-1042/cancel')
+ const {b}=await buyerSession(c),i=await b.post('buyer/intents',{method:'UPI'});await b.post('simulator/intents/'+i.data.id+'/outcomes',{outcome:'confirmed'})
+ assert.equal((await c.get('invoices/DP-1042')).data.cancelled,1);const v=(await c.get('collections')).data;assert.equal(v.settled[0].cancelled,1);assert.equal(v.settled[0].importedAfter,false)
+ await load(c,[row('NEW-1')]);assert.equal((await c.get('collections')).data.settled[0].importedAfter,true)
+})
+test('A buyer with more invoices than one page still shows the full balance and history',async()=>{
+ const c=await staffed('empty'),h=head+',paid_amount,paid_date'
+ await load(c,[...Array.from({length:300},(_,k)=>row('N'+k,'100.00',{buyer:'B 1',name:'Pine'})+',,'),...Array.from({length:210},(_,k)=>row('P'+k,'10.00',{buyer:'B 1',name:'Pine',issue:'2026-10-01',due:'2026-10-20'})+',10.00,'+(k<7?'2026-10-25':'2026-10-19'))],{history:'true'},h)
+ const d=(await c.get('customers/'+encodeURIComponent('B 1'))).data
+ assert.equal(d.total,3000000);assert.equal(d.openCount,300);assert.equal(d.open.length,200);assert.equal(d.pastCount,210);assert.equal(d.pastLate,7)
+ assert.equal((await c.get('customers')).data[0].total,3000000)
+})
+test('An imported overdue invoice never claims that the buyer has no earlier invoices',async()=>{
+ const c=await staffed('empty'),h=head+',paid_amount,paid_date'
+ await load(c,[row('OLD','10.00',{buyer:'B1',name:'Pine',issue:'2026-10-01',due:'2026-10-20'})+',10.00,2026-10-25',row('LATE','10.00',{buyer:'B1',name:'Pine',issue:'2026-11-01',due:'2026-12-01'})+',,'],{history:'true'},h)
+ const r=(await c.get('collections')).data.onHold[0];assert.equal(r.ref,'LATE');assert.match(r.history.text,/^Imported after issue/)
+})
+test('Spreadsheet habits: blank trailing rows are skipped, Tamil references load and semicolons are named',async()=>{
+ const c=await staffed('empty'),p=await c.upload(file(row('சீ-1'),',,,,,,,',' , ,,,,,,'))
+ assert.deepEqual(status(p.data),['insertable']);const s=await c.upload(file(row('A1')).replaceAll(',',';'));assert.equal(s.status,422);assert.match(s.error.message,/semicolons/)
+})

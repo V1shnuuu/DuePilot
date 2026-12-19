@@ -35,13 +35,17 @@ export function link(t:string,ref:string,at:number,amount:number,id=uid()){
 export function timing(t:string,i:Row){
  return {count:one('SELECT count(*) n FROM delivery WHERE t=? AND ref=?',t,i.ref)!.n,previous:one('SELECT max(at) at FROM delivery WHERE t=? AND buyer=?',t,i.buyer)?.at??undefined}
 }
+/** Approved and not yet delivered. These count towards the limit and the spacing of a new approval. */
+export const scheduled=(t:string,ref:string)=>many('SELECT slot,at FROM job WHERE t=? AND ref=? AND '+active,t,ref)
+export const gap=48*3600000
 export function preview(t:string,actor:string,ref:string,slots:Slot[],time?:string){
  const i=invoice(t,ref),now=workspace(t).clock,p=policy(t)
  if(time){requireThat(time>=p.opens&&time<p.closes,'Choose a time inside office hours.');p.slot=time}
  requireThat(slots.length>0&&slots.length===new Set(slots).size&&!(slots.includes('early4')&&slots.includes('early2')),'Choose a single early slot and at least one appointment.')
  const {count,previous}=timing(t,i)
- const deny=blockers(i,holds(t,ref,now))
+ const deny=blockers(i,holds(t,ref,now)),live=scheduled(t,ref)
  check(!deny.length&&!p.paused&&i.remaining&&!i.pending&&slots.length+count<=3,deny[0]??'This invoice cannot receive another reminder right now.')
+ check(slots.length+count+live.length<=3,'Three reminders is the limit for one invoice. '+(count+live.length)+' '+(count+live.length===1?'is':'are')+' already delivered or scheduled.')
  const proposals=slots.map(slot=>{
  const ap=appointment(i.due,slot,p,now)
  check(!ap.expired,'That early slot has expired. Choose an overdue slot.')
@@ -50,7 +54,7 @@ export function preview(t:string,actor:string,ref:string,slots:Slot[],time?:stri
  check(!one("SELECT 1 FROM job WHERE t=? AND ref=? AND slot=? AND state IN ('planned','leased','deferred','delivered')",t,ref,slot),'This slot was already approved.')
  return {...ap,slot,body:message({name:i.name,face:i.face,due:i.due,ref,remaining:i.remaining},slot)}
  }).sort((a,b)=>a.at-b.at)
- check(proposals.every((p,n)=>!n||p.at-proposals[n-1].at>=172800000),'Allow at least 48 hours between reminders.')
+ check(proposals.every((p,n)=>(!n||p.at-proposals[n-1].at>=gap)&&live.every(j=>Math.abs(j.at-p.at)>=gap)),'Allow at least 48 hours between reminders.')
  const basis={ref,amount:i.remaining,invoiceRev:i.rev,policyRev:p.rev,contactRev:i.contactRev,proposals}
  return {...basis,alias:i.alias,previewId:draft(t,actor,'schedule',{...basis,time,slots})}
 }

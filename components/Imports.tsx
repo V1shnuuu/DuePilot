@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import {useEffect,useRef,useState} from 'react'
 import {useLive} from './Shell'
-import {api,longDate,Note,Problem,requestKey,State,useAction} from './ui'
+import {api,longDate,Note,Problem,requestKey,State,useAction,useReady} from './ui'
 import {money,plural} from './words'
 import s from './pages.module.css'
 type Row={number:number,line:number,ref:string,name:string,status:'insertable'|'repeat'|'conflict'|'invalid',error:string,due?:string,face?:number,applied?:number}
@@ -12,7 +12,7 @@ const labels:Record<string,string>={invoice_ref:'Invoice reference',customer_ref
 const guesses:Record<string,RegExp>={invoice_ref:/^(invoice|inv|bill).*(no|num|ref|id)|^invoice$/,customer_ref:/(customer|buyer|party).*(code|ref|id|no)/,customer_name:/(customer|buyer|party).*name|^(customer|buyer|party)$/,issue_date:/(issue|invoice|bill).*date/,due_date:/due/,currency:/curr/,amount:/amount|total|value/,contact_alias:/contact|alias/,paid_amount:/paid.*(amount|value)/,paid_date:/paid.*date|date.*paid/}
 const state:Record<Row['status'],string>={insertable:'Ready',repeat:'Already recorded',conflict:'Conflict',invalid:'Needs a fix'}
 export default function Imports(){
- const {announce,refresh}=useLive(),{busy,error,setError,act}=useAction()
+ const loaded=useReady(),{announce,refresh}=useLive(),{busy,error,setError,act}=useAction()
  const [file,setFile]=useState<File|null>(null),[history,setHistory]=useState(false),[p,setP]=useState<Preview|null>(null),[map,setMap]=useState<Record<string,string>>({}),[mapping,setMapping]=useState(false),[only,setOnly]=useState(false),[rejected,setRejected]=useState(false),[shown,setShown]=useState(100),[done,setDone]=useState<Done|null>(null)
  const key=useRef(''),title=useRef<HTMLHeadingElement>(null),first=useRef<HTMLSelectElement>(null)
  const summary=useRef<HTMLParagraphElement>(null)
@@ -39,7 +39,7 @@ export default function Imports(){
  return <div className={s.page}>
   <header className={s.head}><h1>Import invoices</h1><p className="soft">Check every row first. Nothing is saved until you confirm.</p></header>
   <form className={s.drop} onSubmit={e=>{e.preventDefault();preview({})}}>
-   <label className="field"><span>CSV file</span><input key={file?'set':'none'} type="file" accept=".csv,text/csv" onChange={e=>e.target.files?.[0]&&choose(e.target.files[0])} hidden={!!file}/></label>
+   <label className="field"><span>CSV file</span><input key={file?'set':'none'} type="file" accept=".csv,text/csv" disabled={!loaded} onChange={e=>e.target.files?.[0]&&choose(e.target.files[0])} hidden={!!file}/></label>
    {file&&<p><b>{file.name}</b> · {Math.max(1,Math.round(file.size/1024)).toLocaleString('en-IN')} KB <button type="button" className="link" onClick={()=>choose(null)}>Choose a different file</button></p>}
    <p className="small">UTF-8 CSV in INR, up to 5,000 rows and 2 MB. Use fictional names only. Try the <a href="/samples/clean.csv" download>clean sample</a> or the <a href="/samples/mixed.csv" download>sample with mistakes</a>.</p>
    <label className={s.check}><input type="checkbox" checked={history} onChange={e=>{setHistory(e.target.checked);setP(null)}}/><span>This file includes invoices that are already paid<small style={{display:'block'}}>Needs the amount and date paid. They are used as payment history for later invoices.</small></span></label>

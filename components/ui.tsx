@@ -29,6 +29,8 @@ const watchers=new Set<()=>void>(),stored=(key:string)=>{try{return sessionStora
 export const remembered=(key:string)=>JSON.parse(stored(key)) as string[]
 export function remember(key:string,list:string[]){try{sessionStorage.setItem(key,JSON.stringify(list.slice(-60)))}catch{/* storage is blocked, so the note returns after a reload */}watchers.forEach(f=>f())}
 export function useRemembered(key:string){const raw=useSyncExternalStore(f=>{watchers.add(f);return ()=>{watchers.delete(f)}},()=>stored(key),()=>'[]');return useMemo(()=>JSON.parse(raw) as string[],[raw])}
+/** False until the page can respond. A button enabled before then would ignore the tap, or reload the page. */
+export const useReady=()=>useSyncExternalStore(()=>()=>{},()=>true,()=>false)
 /** Keeps local state in step with new server data without an extra painted frame. */
 export function useFresh<T>(value:T,apply:(v:T)=>void){const [seen,setSeen]=useState(value);if(seen!==value){setSeen(value);apply(value)}}
 export const requestKey=()=>crypto.randomUUID()

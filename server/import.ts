@@ -8,10 +8,11 @@ export function readCsv(bytes:Uint8Array){
  let source=''
  try{source=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{throw new Problem(422,'encoding','Save the file as UTF-8 CSV.')}
  try{
- const rows=parse(source,{bom:true,info:true,skip_empty_lines:true,max_record_size:8192,to:5002}) as unknown as {record:string[],info:{lines:number}}[]
+ const rows=parse(source,{bom:true,info:true,skip_empty_lines:true,skip_records_with_empty_values:true,max_record_size:8192,to:5002}) as unknown as {record:string[],info:{lines:number}}[]
  requireThat(rows.length<=5001,'Split into files of 5,000 data rows or fewer.')
  requireThat(rows.length>1,'Add a header and at least one invoice.')
  const headers=rows.shift()!.record.map(h=>h.trim().normalize().toLowerCase())
+ requireThat(headers.length>1||!headers[0].includes(';'),'This file separates columns with semicolons. Save it again as a comma-separated CSV.')
  requireThat(headers.length<=32&&headers.every(h=>h.length>0&&h.length<=80)&&new Set(headers).size===headers.length,'Use distinct column names with no duplicate or empty headers.')
  return {headers,rows}
  }catch(e){
@@ -21,8 +22,8 @@ export function readCsv(bytes:Uint8Array){
 }
 function classify(t:string,v:Row,history:boolean,today:string){
  const {invoice_ref:ref,customer_ref:buyer,customer_name:name,contact_alias:alias='',issue_date:issue,due_date:due,amount,currency,paid_amount:paid,paid_date:date}=v
- requireThat(/^[\p{L}\d][\p{L}\d ._-]{0,59}$/u.test(ref),'invoice_ref · use a short reference like EX-001.')
- requireThat(/^[\p{L}\d][\p{L}\d ._-]{0,59}$/u.test(buyer),'customer_ref · add a buyer key like B-01.')
+ requireThat(/^[\p{L}\d][\p{L}\p{M}\d ._-]{0,59}$/u.test(ref),'invoice_ref · use a short reference like EX-001.')
+ requireThat(/^[\p{L}\d][\p{L}\p{M}\d ._-]{0,59}$/u.test(buyer),'customer_ref · add a buyer key like B-01.')
  requireThat(name&&name.length<=140&&!/[{}\0]/.test(name),'customer_name · enter 1 to 140 characters without braces.')
  requireThat(!alias||/^[a-z0-9-]{1,48}-demo$/i.test(alias),'contact_alias · use a fictional alias like pine-demo or leave blank.')
  requireThat(currency==='INR','currency · only INR is supported.')

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-19T09:05:04.139Z",
- "build": "Tsk4U3sTgYYWWaZZ8O1QO",
+ "generated": "2026-12-19T14:28:48.312Z",
+ "build": "icGx04GdVDezNbEKd3Wgw",
  "model": "fbb1567497472dcd4ade6ea85c4a2262c7eab4e568dc2adc2983afb7ae3f3246",
  "claims": [
   {
@@ -23,9 +23,9 @@
   },
   {
    "id": "tests",
-   "statement": "Automated checks: 357 passed, 0 failed, 0 skipped.",
+   "statement": "Automated checks: 377 passed, 0 failed, 0 skipped.",
    "category": "measured software",
-   "source": "Build Tsk4U3sTgYYWWaZZ8O1QO",
+   "source": "Build icGx04GdVDezNbEKd3Wgw",
    "command": "npm run verify",
    "evidence": "submission/test-results.md",
    "limit": "A check covers the stated outcome only."
@@ -97,7 +97,7 @@
    "id": "video",
    "statement": "A silent captioned recording of the running app.",
    "category": "measured software",
-   "source": "Build Tsk4U3sTgYYWWaZZ8O1QO, 103 seconds",
+   "source": "Build icGx04GdVDezNbEKd3Wgw, 103 seconds",
    "command": "npm run record",
    "evidence": "submission/walkthrough.md",
    "limit": "Local file. Not uploaded."
