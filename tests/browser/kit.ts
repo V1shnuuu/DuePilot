@@ -2,7 +2,10 @@ import {test as base,expect,type BrowserContext,type Page} from '@playwright/tes
 /** Every test gets its own visitor address and browser context, so workspaces never mix. */
 export const test=base.extend<{quiet:void}>({
  extraHTTPHeaders:async({},give)=>{await give({'x-forwarded-for':'test-'+Math.random().toString(36).slice(2)})},
- quiet:[async({page},give)=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await give();expect(errors,'uncaught page errors').toEqual([])},{auto:true}],
+ quiet:[async({page,context},give)=>{const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
+  // A blocked script or style shows up only in the console, so fail on that too.
+  context.on('console',m=>{if(/content.security.policy/i.test(m.text()))errors.push(m.text())})
+  await give();expect(errors,'uncaught page errors').toEqual([])},{auto:true}],
 })
 export {expect}
 export type {Page}

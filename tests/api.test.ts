@@ -207,3 +207,17 @@ test('session cookies are marked Secure behind https and not on local http',asyn
  assert.match(await open({'x-forwarded-proto':'https','x-forwarded-for':'secure-case'}),/; Secure$/)
  assert.doesNotMatch(await open({'x-forwarded-for':'plain-case'}),/Secure/)
 })
+test('the session limit cannot be dodged by inventing addresses',async()=>{
+ // The limit counts per clock minute. 125 tries put more than 60 in one of them, even if the minute turns over midway.
+ const visit=(xff:string)=>handle(new Request('http://localhost/api/v1/demo/sessions',{method:'POST',body:'{}',headers:{'x-forwarded-for':xff}})).then(r=>r.status)
+ const hops=process.env.DUEPILOT_PROXY_HOPS
+ try{
+  delete process.env.DUEPILOT_PROXY_HOPS
+  const open:number[]=[];for(let n=0;n<125;n++)open.push(await visit('invented-'+n))
+  assert.ok(open.includes(429),'with no trusted proxy a new address must not give a new allowance')
+  process.env.DUEPILOT_PROXY_HOPS='1'
+  const behind:number[]=[];for(let n=0;n<125;n++)behind.push(await visit('invented-'+n+', real-proxy-seen'))
+  assert.ok(behind.includes(429),'only the address the proxy added may count')
+  assert.equal(await visit('someone-else'),200)
+ }finally{process.env.DUEPILOT_PROXY_HOPS=hops}
+})

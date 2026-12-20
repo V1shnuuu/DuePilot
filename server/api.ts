@@ -8,6 +8,7 @@ import {approve,addHold,contact,preview,stop} from './jobs'
 import {buyerView,exchange,payer,reconcile,replay,resolveException,sign,simulate,startIntent,viewId} from './payments'
 import {commitCsv,previewCsv,readCsv} from './import'
 import {report} from './book'
+import * as sequence from './sequence'
 
 type Ctx={req:Request,url:URL,id:string,s:Staff|null,buyer?:string,body:unknown}
 type Reply={data?:unknown,cookies?:string[],text?:string,file?:string}
@@ -44,7 +45,12 @@ async function capped(req:Request,max:number,message:string){
  if(size>max)throw new Problem(413,'too_large',message)
  return Buffer.concat(parts)
 }
-const address=(r:Request)=>r.headers.get('x-forwarded-for')?.split(',')[0]??'local'
+/** Who to rate limit. A visitor can write anything into x-forwarded-for, so it counts only when the host says how many
+    proxies add to it, and then from the right. Without that, everyone shares one allowance. */
+function address(r:Request){
+ const hops=Number(process.env.DUEPILOT_PROXY_HOPS)||0
+ return (hops>0&&r.headers.get('x-forwarded-for')?.split(',').at(-hops)?.trim())||'local'
+}
 
 export const routes:Route[]=[
  {method:'POST',path:'demo/sessions',who:'anyone',about:'Open a new isolated sample workspace.',run:c=>{
@@ -115,6 +121,15 @@ export const routes:Route[]=[
  {method:'POST',path:'policy',who:'owner',about:'Save reminder hours or pause every reminder.',run:c=>{
   const b=read(z.object({opens:z.string(),closes:z.string(),slot:z.string(),paused:z.boolean(),rev:z.number().int()}),c.body)
   return {data:act(c,'policy',s=>command.savePolicy(s.t,s.actor,b),{owner:true})}
+ }},
+ {method:'GET',path:'sequence',who:'staff',about:'Automatic follow-up settings and today\'s list.',run:c=>({data:snap(()=>sequence.view(need(c.s).t))})},
+ {method:'POST',path:'sequence/preview',who:'owner',about:'What automatic follow-up would do now. Nothing is kept.',run:c=>{
+  const b=read(z.object({steps:z.array(slot),ceiling:z.string()}),c.body)
+  return {data:act(c,'sequence-preview',s=>sequence.trial(s.t,b.steps,b.ceiling),{owner:true})}
+ }},
+ {method:'POST',path:'sequence',who:'owner',about:'Turn automatic follow-up on or off, or change it.',run:c=>{
+  const b=read(z.object({enabled:z.boolean(),steps:z.array(slot),ceiling:z.string(),rev:z.number().int()}),c.body)
+  return {data:act(c,'sequence',s=>sequence.save(s.t,s.actor,b),{owner:true})}
  }},
  {method:'POST',path:'templates/check',who:'staff',about:'Check draft wording for unknown variables. Nothing is saved or sent.',run:c=>({data:command.checkWording(read(z.object({text:z.string()}),c.body).text)})},
  {method:'POST',path:'imports/preview',who:'staff',about:'Multipart CSV preview. Nothing is saved to the ledger.',run:async c=>{

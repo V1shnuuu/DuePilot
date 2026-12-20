@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 // A fresh private database per run. Never the saved demo database.
 const dir=process.env.DUEPILOT_RUN??=mkdtempSync(join(tmpdir(),'duepilot-browser-'))
-const env={...process.env as Record<string,string>,NEXT_TELEMETRY_DISABLED:'1'}
+const env={...process.env as Record<string,string>,NEXT_TELEMETRY_DISABLED:'1',DUEPILOT_PROXY_HOPS:'1'}
 export default defineConfig({
  testDir:'tests/browser',timeout:45_000,expect:{timeout:8_000},fullyParallel:true,workers:Number(process.env.PW_WORKERS??5),retries:0,forbidOnly:true,
  outputDir:'test-results',reporter:[['list'],['json',{outputFile:process.env.DUEPILOT_RESULTS??'output/browser-last.json'}]],

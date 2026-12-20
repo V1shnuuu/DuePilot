@@ -144,7 +144,7 @@ export function assumptions(t:string,ref:string,m:Model|null=model){
   direction:(Math.abs(changed.score-f.signal)<1e-9?'same':changed.score<f.signal?'lower':'higher') as 'same'|'lower'|'higher',change:changed.logit-facts.result.logit}
 }
 
-const who:Record<string,string>={owner:'Owner',operator:'Operator',buyer:'Buyer',worker:'Worker',simulator:'Payment simulator',system:'Forecast',fixture:'Opening record',import:'Import'}
+const who:Record<string,string>={owner:'Owner',operator:'Operator',buyer:'Buyer',worker:'Worker',simulator:'Payment simulator',system:'Forecast',fixture:'Opening record',import:'Import',sequence:'Automatic follow-up'}
 const eventText=(e:Row)=>e.kind==='Test receipt'?e.reason.split(' ')[0]+' · '+money(e.reason.split(' ')[1])+' remaining':say(e.reason??'').replace('Issue-time evidence · ','Model version ').replace(/\b\d{4}-\d\d-\d\d\b/g,(d:string)=>dateLabel(d))
 const kinds:Record<string,string>={
  payments:"actor='simulator' OR kind LIKE 'Allocated%' OR kind LIKE '%ayment%'",

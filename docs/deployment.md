@@ -16,12 +16,13 @@
 3. Set `DUEPILOT_DB` to a path on the lasting disk, outside `public/`.
 4. Set `HOST=0.0.0.0` and `PORT` as the host requires.
 5. Leave `PAYMENTS=simulator` and `DELIVERY=inbox`. Any other value stops the start on purpose.
-6. `npm run demo`. It starts both processes and restarts the worker if it stops.
+6. Set `DUEPILOT_PROXY_HOPS` to the number of proxies in front of the app, usually `1`. Without it the app ignores `x-forwarded-for`, and every visitor shares one limit of 60 new workspaces a minute.
+7. `npm run demo`. It starts both processes and restarts the worker if it stops.
 
 ## Before sharing an address
 
-- [ ] Add `Secure` to the cookies, in `server/api.ts`. They omit it so that the local HTTP demo works.
-- [ ] Confirm that the proxy sets `x-forwarded-for` itself and discards values sent by visitors. The limit on new workspaces depends on it.
+- [ ] Confirm that the proxy sends `x-forwarded-proto: https`. The app marks its cookies `Secure` only then.
+- [ ] Confirm that `DUEPILOT_PROXY_HOPS` matches the host. The limit on new workspaces counts the address that many places from the right of `x-forwarded-for`.
 - [ ] Confirm that the proxy forwards the original `Host`. Changes from another origin are refused by comparing the two.
 - [ ] `/api/v1/health` reports the worker as running.
 - [ ] Two private windows open two separate workspaces.

@@ -57,5 +57,15 @@ Portal submission, roster, college IDs, hosting, video upload, a physical phone 
 - Fixed: a menu link clicked while offline ended on the browser error page (components/Shell.tsx).
 - `npm run verify`: 398 passed, 0 failed.
 - Not rerun after these fixes: verify:fresh, load, record, release:pack, Firefox and WebKit. Submission video and PDFs predate them.
-- Uncommitted.
+- Committed on feature/duepilot-sandbox, proposed to main as a pull request.
 - Later on 20 Dec: stale-approval message and duplicate announcements fixed; verify 398/398, Firefox and WebKit 77/77, verify:fresh, record, load and release:pack all passed (acceptance 117 passed, 2 not run). Supersedes the "Not rerun" line above.
+
+## 20 Dec, after the v1 push (tag round1 = 08da83b)
+
+- Added: automatic follow-up (server/sequence.ts, off by default, 200 a day), schema version 2 (database/002.sql), content security policy, rate limit that needs DUEPILOT_PROXY_HOPS to trust addresses, .github/workflows/verify.yml.
+- Fixed after review: today's follow-up list kept showing an invoice as scheduled after it was paid or cancelled (test in tests/sequence.test.ts).
+- Verified: verify 414/414; Firefox and WebKit 79/79; verify:fresh and load passed; dev server opens Collections with no console errors. Journeys 97/97 ran before that fix.
+- Content security policy still allows inline scripts, so it does not stop an injected one (nonces not done).
+- Not verified: the workflow has never run (needs a push). record and release:pack not rerun, so submission/ is the round1 version.
+- Demo database backup from before the upgrade: .data/backup-before-v2/.
+- Committed on feature/duepilot-sandbox, proposed to main as a pull request.

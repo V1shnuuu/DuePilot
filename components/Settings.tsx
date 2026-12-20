@@ -6,7 +6,7 @@ import {api,Dialog,Note,Problem,State,useAction,useFresh,useReady} from './ui'
 import s from './pages.module.css'
 type P={opens:string,closes:string,slot:string,paused:boolean,rev:number}
 type M={version:string,enabled:boolean,cutoff:string}|null
-export default function Settings({policy,owner,templates,model,mode}:{policy:P,owner:boolean,templates:{stage:string,text:string}[],model:M,mode:string}){
+export default function Settings({followUp,policy,owner,templates,model,mode}:{followUp:React.ReactNode,policy:P,owner:boolean,templates:{stage:string,text:string}[],model:M,mode:string}){
  const ready=useReady(),{refresh}=useLive(),a=useAction(),w=useAction(),z=useAction()
  const [p,setP]=useState(policy),[note,setNote]=useState(''),[text,setText]=useState('Hello {customer}, invoice {invoice} for {balance} is due on {due_date}.'),[checked,setChecked]=useState(''),[asking,setAsking]=useState<''|'sample'|'empty'>(''),reset=useRef(false)
  useFresh(policy.rev,()=>setP(policy))
@@ -34,6 +34,7 @@ export default function Settings({policy,owner,templates,model,mode}:{policy:P,o
     <Problem error={a.error}>{a.error?.status===409&&<button type="button" className="link" onClick={()=>{a.setError(null);refresh()}}>Reload rules</button>}</Problem>
    </form>
   </section>
+  {followUp}
   <section className={s.section} aria-labelledby="words"><h2 id="words" className="ruled">Reminder wording</h2>
    <p>These are the only messages the worker can deliver.</p>
    <dl className={s.section}>{templates.map(t=><div key={t.stage}><dt className="label">{t.stage}</dt><dd className={s.letter} style={{marginTop:4}}>{t.text}</dd></div>)}</dl>
