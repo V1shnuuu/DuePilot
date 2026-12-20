@@ -66,6 +66,8 @@ Portal submission, roster, college IDs, hosting, video upload, a physical phone 
 - Fixed after review: today's follow-up list kept showing an invoice as scheduled after it was paid or cancelled (test in tests/sequence.test.ts).
 - Verified: verify 414/414; Firefox and WebKit 79/79; verify:fresh and load passed; dev server opens Collections with no console errors. Journeys 97/97 ran before that fix.
 - Content security policy still allows inline scripts, so it does not stop an injected one (nonces not done).
-- Not verified: the workflow has never run (needs a push). record and release:pack not rerun, so submission/ is the round1 version.
+- The workflow passed on Ubuntu and Windows for pull request 1 (414 tests each). The walkthrough and submission pack were regenerated and verified on build `Zc7OjPWgUv9tYMvxOrz2c`. DP-113 and DP-119 remain unrun.
 - Demo database backup from before the upgrade: .data/backup-before-v2/.
 - Committed on feature/duepilot-sandbox, proposed to main as a pull request.
+- 20 Dec 18:10 IST: owner deployed main to https://duepilot-five.vercel.app. Home loads; /api/v1/health and POST /api/v1/demo/sessions return 500. Vercel cannot run this app (needs a writable database and a separate worker).
+- 20 Dec 18:30 IST: owner chose to merge pull request 1 with the submission files rebuilt at about 18:00, and to make a 3:00 narrated video (output/demo-video/, result submission/demo-3min.mp4).
