@@ -19,6 +19,37 @@ async function buyerSession(c:C){
  const item=(await c.get('inbox')).data.items[0];assert.equal((await c.post('inbox/'+item.id+'/open')).status,200)
  const b=client();b.jar.set('dp_buyer',c.jar.get('dp_buyer')!);return {b,item}
 }
+test('Payment safety · invalid explicit amounts never default to a full payment',async()=>{
+ const c=await staffed(),{b}=await buyerSession(c)
+ for(const fields of [{amount:''},{amount:' '},{amount:'0'},{amount:'0.001'},{amountPaise:'1'}]){
+  assert.equal((await b.post('buyer/intents',{method:'UPI',...fields})).status,422)
+ }
+ assert.equal(many("SELECT 1 FROM intent WHERE t=? AND ref='DP-1042'",c.t).length,0)
+ assert.equal(open(c.t),14200000)
+})
+test('Payment safety · retries must match the original payment method',async()=>{
+ const c=await staffed(),{b}=await buyerSession(c)
+ const first=await b.post('buyer/intents',{method:'UPI',amount:'1'})
+ assert.equal((await b.post('buyer/intents',{method:'Hosted checkout',amount:'1.00'})).status,409)
+ assert.equal((await b.post('buyer/intents',{method:'UPI',amount:'1.00'})).data.id,first.data.id)
+})
+test('Early alternatives · concurrent previews cannot approve both early slots',async()=>{
+ const c=await staffed(),path='invoices/DP-1042/'
+ const quote=async(slot:string)=>(await c.post(path+'reminder-preview',{slotKeys:[slot]})).data.previewId
+ const first=await quote('early4'),second=await quote('early2')
+ const save=(previewId:string)=>c.post(path+'schedules',{previewId,requestKey:keyed(previewId)})
+ assert.equal((await save(first)).status,200)
+ assert.equal((await save(second)).status,409)
+ const detail=await c.get('invoices/DP-1042')
+ assert.match(detail.data.slots[1].problem,/early/i)
+ await c.post(path+'cancel')
+ assert.equal((await save(await quote('early2'))).status,200)
+})
+test('Early alternatives · a delivered early reminder rules out the other early slot',async()=>{
+ const c=await staffed()
+ await buyerSession(c)
+ assert.equal((await c.post('invoices/DP-1042/reminder-preview',{slotKeys:['early2']})).status,409)
+})
 test('A01.8 DP-001 DP-033 · each visitor gets an isolated workspace',async()=>{
  const a=await staffed(),b=await staffed();assert.notEqual(a.t,b.t);await a.post('invoices/DP-1042/holds',{kind:'paused'})
  assert.equal((await b.get('collections')).data.heldCount,4);assert.equal((await a.get('collections')).data.heldCount,5)
@@ -48,6 +79,7 @@ test('DP-019 DP-027 DP-028 DP-030 A11.4 · clean file, mixed file and a retried 
  const m=await c.upload(mixed);assert.deepEqual(status(m.data),['repeat','conflict','invalid','invalid','insertable'])
  const refused=await c.post('imports/'+m.data.previewId+'/commit',{requestKey:keyed('two')});assert.equal(refused.status,409);assert.equal(open(c.t),1500135)
  const ok=await c.post('imports/'+m.data.previewId+'/commit',{requestKey:keyed('three'),acceptedOnly:true});assert.equal(ok.data.inserted,1);assert.equal(open(c.t),1700135)
+ assert.deepEqual([ok.data.total,ok.data.skipped,ok.data.repeats,ok.data.conflicts,ok.data.invalid],[200000,4,1,1,2])
  assert.equal(money(open(c.t)),'₹17,001.35');const csv=await c.get('imports/'+m.data.previewId+'/issues.csv');assert.match(csv.text,/issue_date · use YYYY-MM-DD/);assert.equal((await c.post('imports/'+m.data.previewId+'/commit',{requestKey:key})).status,409)
 })
 test('DP-020 · byte-order mark, quoted commas and CRLF',async()=>{const c=await staffed('empty'),p=await c.upload('\ufeff'+file('EX-9,B-9,"Harborline, ""Co.""",2026-12-01,2026-12-20,INR,10.00,').replaceAll('\n','\r\n'));assert.equal(p.data.view[0].name,'Harborline, "Co."');assert.equal(p.data.view[0].status,'insertable')})
@@ -80,6 +112,8 @@ test('DP-037 DP-087 DP-088 A20 A24.8 · a buyer sees one bill, and only a confir
  assert.equal((await client().post('simulator/intents/'+i.data.id+'/outcomes',{outcome:'confirmed'})).status,410)
  const r=await b.post('simulator/intents/'+i.data.id+'/outcomes',{outcome:'confirmed'});assert.equal(r.data.status,'applied');assert.equal(open(c.t),9920000)
  const paid=await b.get('buyer/invoice');assert.equal(paid.data.receipt.receipt,r.data.receipt);assert.equal(paid.data.remaining,0);assert.equal((await b.post('buyer/intents',{method:'UPI'})).status,409)
+ assert.equal((await b.post('simulator/intents/'+i.data.id+'/outcomes',{outcome:'confirmed'})).status,409)
+ assert.equal((await b.post('buyer/concerns',{kind:'stop'})).status,409)
  const x=await c.post('receipts/'+r.data.receipt+'/replay');assert.equal(x.data.before,x.data.after);assert.equal(x.data.receipt,r.data.receipt)
 })
 test('DP-096 DP-097 A19.4 A20.4 · expired and revoked links stay closed',async()=>{
@@ -96,7 +130,16 @@ test('A28 DP-002 · reset opens a fresh copy, closes old links and leaves neighb
 })
 test('DP-060 DP-062 · search, filters and pages stay in scope',async()=>{const c=await staffed(),a=(await c.get('invoices?limit=10')).data,b=(await c.get('invoices?limit=10&cursor='+encodeURIComponent(a.next))).data;assert.equal(new Set([...a.rows,...b.rows].map((r:any)=>r.ref)).size,20);assert.equal((await c.get('invoices?q=ashwood&status=open')).data.count,1);assert.equal((await c.get('invoices?q=x&cursor='+encodeURIComponent(a.next))).status,422);assert.equal((await c.get('invoices?q=%25')).data.count,0);const p=(await c.get('activity?limit=5')).data;assert.ok(p.next);assert.equal((await c.get('activity?kind=payments&cursor='+p.next)).status,422)})
 test('DP-073 · errors carry a code, a reference and no internals',async()=>{const c=await staffed(),r=await c.post('invoices/DP-1042/reminder-preview',{slotKeys:[]});assert.equal(r.error.code,'invalid');assert.match(r.error.reference,/^[a-f0-9]{10}$/);assert.equal((await c.get('nowhere')).status,404);assert.equal((await c.get('demo/advance')).status,405);const x=await handle(new Request('http://localhost/api/v1/demo/sessions',{method:'POST',headers:{origin:'https://elsewhere.example',host:'localhost'}}));assert.equal(x.status,403)})
-test('DP-033 · session creation is rate limited',async()=>{let last=200;for(let i=0;i<70&&last===200;i++)last=(await client().post('demo/sessions')).status;assert.equal(last,429);run('DELETE FROM throttle')})
+test('DP-033 · session creation is rate limited within each minute',async t=>{
+ // Keep the 60 requests in one clock bucket regardless of wall time or machine speed.
+ let now=Date.UTC(2026,11,14,4,30)
+ t.mock.method(Date,'now',()=>now)
+ const open=()=>client().post('demo/sessions',{mode:'empty'})
+ for(let i=0;i<60;i++)assert.equal((await open()).status,200)
+ assert.equal((await open()).status,429)
+ now+=60000
+ assert.equal((await open()).status,200)
+})
 test('Every documented route exists once and no read route changes state',()=>{const ids=routes.map(r=>r.method+' '+r.path);assert.equal(new Set(ids).size,ids.length);assert.ok(routes.filter(r=>r.method==='GET').every(r=>!/advance|reset|commit|resolve|open|replay/.test(r.path)));assert.ok(db.file())})
 test('DP-105 · an operator records a dispute, the owner resolves it, and both stay in the history',async()=>{
  const c=await staffed();await c.post('invoices/DP-1042/schedules',{previewId:(await c.post('invoices/DP-1042/reminder-preview',{slotKeys:['early4','first']})).data.previewId,requestKey:keyed('dispute')})
@@ -118,11 +161,11 @@ test('Malformed requests are refused clearly and never as a server fault',async(
  for(const p of ['invoices?status=constructor','activity?kind=constructor','invoices?status=toString'])assert.equal((await c.get(p)).status,200)
 })
 test('A fourth reminder or one within 48 hours of a scheduled one is refused before approval',async()=>{
- const c=await staffed();assert.equal((await plan(c,'DP-1042',['early4','first'])).status,200);assert.equal((await plan(c,'DP-1042',['early2'])).status,200)
- const r=await plan(c,'DP-1042',['last']);assert.equal(r.status,409);assert.match(r.error.message,/limit/)
+ const c=await staffed();assert.equal((await plan(c,'DP-1042',['early4','first'])).status,200);assert.equal((await plan(c,'DP-1042',['last'])).status,200)
+ const r=await plan(c,'DP-1042',['early2']);assert.equal(r.status,409);assert.match(r.error.message,/limit/)
  assert.ok((await c.get('invoices/DP-1042')).data.slots.every((s:{problem:string|null})=>s.problem))
- await c.post('invoices/DP-1042/cancel');assert.equal((await plan(c,'DP-1042',['early4'],'17:00')).status,200)
- const close=await plan(c,'DP-1042',['early2'],'09:00');assert.equal(close.status,409);assert.match(close.error.message,/48 hours/)
+ await c.post('invoices/DP-1042/cancel');assert.equal((await plan(c,'DP-1042',['first'],'17:00')).status,200)
+ const close=await plan(c,'DP-1042',['last'],'09:00');assert.equal(close.status,409);assert.match(close.error.message,/48 hours/)
 })
 test('The inbox drops a stopped reminder once it is approved again or the invoice is paid',async()=>{
  const c=await staffed();await plan(c,'DP-1042',['early4','first']);await c.post('invoices/DP-1042/holds',{kind:'paused'})

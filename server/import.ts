@@ -86,5 +86,7 @@ export function commitCsv(t:string,actor:string,id:string,acceptedOnly:boolean){
  }
  run('INSERT INTO batch VALUES(?,?,?,?,?,?)',t,id,count,view.length-count,now.clock,hash(JSON.stringify(view)))
  log(t,null,actor,'Import complete',count+' inserted · '+(view.length-count)+' skipped')
- return {batch:id,inserted:count,skipped:view.length-count,total}
+ const tally=(status:string)=>view.filter(row=>row.status===status).length
+ return {batch:id,inserted:count,skipped:view.length-count,total,
+  repeats:tally('repeat'),conflicts:tally('conflict'),invalid:tally('invalid')}
 }

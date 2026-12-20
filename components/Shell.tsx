@@ -36,20 +36,21 @@ export default function Shell({children,role,now,rev,next}:{children:React.React
   return ()=>{alive=false;clearTimeout(timer);window.removeEventListener('focus',wake);window.removeEventListener('online',wake);window.removeEventListener('offline',off)}
  },[router])
  return <Ctx.Provider value={{announce,refresh,role,now,online}}>
-  <a className="skip" href="#main">Skip to content</a>
+  {/* Explicit tab stops keep links in keyboard order on Windows WebKit. */}
+  <a tabIndex={0} className="skip" href="#main">Skip to content</a>
   <div className={s.frame}>
-   <header className={s.bar}><Link href="/collections" className={s.brand}><Mark/>DuePilot</Link><button ref={toggle} className="btn" aria-expanded={menu} aria-controls="rail" onClick={()=>setMenu(!menu)}>{menu?<X size={18} aria-hidden/>:<Menu size={18} aria-hidden/>}Menu</button></header>
+   <header className={s.bar}><Link tabIndex={0} href="/collections" className={s.brand}><Mark/>DuePilot</Link><button ref={toggle} className="btn" aria-expanded={menu} aria-controls="rail" onClick={()=>setMenu(!menu)}>{menu?<X size={18} aria-hidden/>:<Menu size={18} aria-hidden/>}Menu</button></header>
    <div id="rail" className={s.rail+(menu?' '+s.open:'')} onKeyDown={e=>{if(e.key==='Escape'&&menu){setMenu(false);toggle.current?.focus()}}}>
     <section aria-label="Business">
-     <Link href="/collections" className={s.brand+' '+s.wide}><Mark/>DuePilot</Link>
+     <Link tabIndex={0} href="/collections" className={s.brand+' '+s.wide}><Mark/>DuePilot</Link>
      <p className={s.business}><b>Harborline Industrial Supplies</b><span>Fictional sample business</span></p>
     </section>
-    <nav aria-label="Main"><ul>{places.map(([href,label,Icon])=><li key={href}><Link href={href} onClick={()=>setMenu(false)} aria-current={path.startsWith(href)?'page':undefined}><Icon size={17} strokeWidth={1.75} aria-hidden/>{label}</Link></li>)}</ul></nav>
+    <nav aria-label="Main"><ul>{places.map(([href,label,Icon])=><li key={href}><Link tabIndex={0} href={href} onClick={()=>setMenu(false)} aria-current={path.startsWith(href)?'page':undefined}><Icon size={17} strokeWidth={1.75} aria-hidden/>{label}</Link></li>)}</ul></nav>
     <Clock now={now} next={next} role={role} worker={worker}/>
    </div>
    <main id="main" tabIndex={-1} className={s.main}>
     {!online&&<div className={s.strip} role="status">You are offline. Showing the last saved view from {clockLabel(now)}. Changes are paused until the connection returns.</div>}
-    {ended&&<div className={s.strip} role="alert">This session has ended. <Link href="/">Open the sample business again</Link>. Saved records are unaffected.</div>}
+    {ended&&<div className={s.strip} role="alert">This session has ended. <Link tabIndex={0} href="/">Open the sample business again</Link>. Saved records are unaffected.</div>}
     {worker==='stopped'&&online&&<div className={s.strip} role="status">The reminder worker is not responding. Due reminders will wait. All records are still readable.</div>}
     {children}
    </main>
@@ -88,7 +89,7 @@ function Clock({now,next,role,worker}:{now:number,next:number|null,role:string,w
    <button className="btn" onClick={process}>{busy==='process'?'Checking…':'Process due reminders'}</button>
   </div></details>
   <p className="small" data-testid="run-summary">{line}</p>
-  <Problem error={error}>{error?.code==='offline'&&<Link href="/activity?kind=reminders">View activity</Link>}</Problem>
+  <Problem error={error}>{error?.code==='offline'&&<Link tabIndex={0} href="/activity?kind=reminders">View activity</Link>}</Problem>
   <p className={s.worker}>{worker==='running'?<State tone="ok">Worker running</State>:worker==='stopped'?<State tone="critical">Worker stopped</State>:'Checking worker'}</p>
   <p className="small">Nothing leaves this sandbox. No email, SMS or real payment.</p>
   <p className="small">Viewing as <b>{role}</b>. <button type="button" className="link" onClick={async()=>{const next=role==='owner'?'operator':'owner';if(await act('role',()=>api('demo/role',{role:next}))){announce('Now viewing as '+next+'.');refresh()}}}>View as {role==='owner'?'operator':'owner'}</button></p>

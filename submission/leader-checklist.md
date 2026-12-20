@@ -4,7 +4,7 @@ For the team only. Do not attach this file. Nothing below has been done for you,
 
 ## Dates to confirm in the portal today
 
-These come from a planning snapshot taken on 19 December 2026. The sources disagreed, so check the live page before relying on any of them.
+The [public event listing](https://reskilll.com/discover) showed 20 December for Round 1 and 9 January for the finale. The participant dashboard requires sign-in. Times and other dates below come from the 19 December planning notes. Confirm them in the signed-in portal.
 
 - [ ] Round 1 idea: plan for **20 December 2026, 11:59 pm IST**. One form said 21 December.
 - [ ] Prototype: the sprint was listed as 22 to 30 December, with a target of 30 December 2026, 11:59 pm IST. One form said 4 January 2027.
@@ -22,10 +22,10 @@ These come from a planning snapshot taken on 19 December 2026. The sources disag
 
 ## Idea
 
-- [ ] Track and problem statement selected.
+- [ ] Match Fintech & Digital Payments and the smart collections problem in `fields.md` to the portal before selecting them.
 - [ ] Title and description pasted from `fields.md` and checked against the live limits.
 - [ ] `idea-and-presentation.pdf` opened from start to finish, then attached.
-- [ ] Draft submitted, not only saved. Keep the confirmation screen.
+- [ ] Submit as team leader and keep the confirmation screen.
 
 ## Prototype
 

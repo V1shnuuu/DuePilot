@@ -1,6 +1,6 @@
 # What each claim rests on
 
-Build `icGx04GdVDezNbEKd3Wgw`. Model `fbb156749747`. Checks finished 2026-12-19T14:28:48.312Z.
+Build `8UhlG_iopOSLuHkzXSoE1`. Model `ae3e515d6d94`. Checks finished 2026-12-20T04:57:54.799Z.
 
 ## The problem, mapped to the product
 
@@ -15,17 +15,17 @@ Build `icGx04GdVDezNbEKd3Wgw`. Model `fbb156749747`. Checks finished 2026-12-19T
 
 | Claim | Kind | Source | Evidence | Limit |
 |---|---|---|---|---|
-| A fictional invoice can go from list to reminder to confirmed test payment, and the balance falls once. | measured software | Harborline sample | [test-results.md](test-results.md) | One machine, one browser engine, simulated payment. |
+| A fictional invoice can go from list to reminder to confirmed test payment, and the balance falls once. | measured software | Harborline sample | [test-results.md](test-results.md) | Core suite on one machine using Chromium and simulated payments. |
 | ₹1,42,000 becomes ₹99,200 after one payment of ₹42,800, and stays there when the event repeats. | measured software | Harborline sample | [images/04-paid-history-1440.png](images/04-paid-history-1440.png) | Fictional amounts. |
-| Automated checks: 377 passed, 0 failed, 0 skipped. | measured software | Build icGx04GdVDezNbEKd3Wgw | [test-results.md](test-results.md) | A check covers the stated outcome only. |
-| Five daily picks were paid late 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone. | measured on synthetic data | Seed 241219, issue-v1 | [model-card.md](model-card.md) | Our own generator. No real buyers. |
-| The gain over payment history alone is not established: −0.2 to +3.4 points. | measured on synthetic data | Seed 241219 | [model-card.md](model-card.md) | 95% interval, resampled by day. |
+| Automated checks: 395 passed, 0 failed, 0 skipped. | measured software | Build 8UhlG_iopOSLuHkzXSoE1 | [test-results.md](test-results.md) | A check covers the stated outcome only. |
+| With five daily picks, the share that went late was 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone. | measured on synthetic data | Seed 241219, issue-v1 | [model-card.md](model-card.md) | Our own generator. No real buyers. |
+| The interval for the gain over history alone spans zero at −0.2 to +3.4 points. | measured on synthetic data | Seed 241219 | [model-card.md](model-card.md) | 95% interval, resampled by day. |
 | When habits reverse the model loses to due date, 46.5% against 59.5%. | measured on synthetic data | Scenario drift | [model-card.md](model-card.md) | One scenario. |
 | Payments and messages are simulated inside the app. | simulated | Payment simulator and internal inbox | [docs/architecture.md](../docs/architecture.md) | No provider, bank or messaging service was used. |
 | A ₹799 plan could leave ₹439 a month before acquisition and fixed costs. | hypothesis | Cost sketch | [validation.md](validation.md) | Every input is assumed. |
 | DuePilot may save staff time and shorten payment delays. | pending | Two-cycle pilot | [validation.md](validation.md) | Not tested with any business. |
 | A public address for the prototype. | pending | none | [docs/deployment.md](../docs/deployment.md) | Hosting was not authorised. |
-| A silent captioned recording of the running app. | measured software | Build icGx04GdVDezNbEKd3Wgw, 103 seconds | [walkthrough.md](walkthrough.md) | Local file. Not uploaded. |
+| A silent captioned recording of the running app. | measured software | Build 8UhlG_iopOSLuHkzXSoE1, 105 seconds | [walkthrough.md](walkthrough.md) | Local file. Not uploaded. |
 
 ## Release gates
 
@@ -33,15 +33,15 @@ The team's own standard, not judging criteria.
 
 | Gate | Result | Proof or gap |
 |---|---|---|
-| 1. A stranger can start, with their own copy | Met | Clean-copy run and two-visitor test. Nobody outside the team has tried it yet. |
-| 2. Imports reconcile and cannot double | Met | DP-019 to DP-031 |
-| 3. Estimates use only earlier facts, and abstain | Met | DP-043 to DP-057 |
-| 4. Strategies are compared fairly, with an error shown | Met | [model-card.md](model-card.md) and the Model evidence page |
-| 5. Usable on a small screen and by keyboard | Met in emulation | Widths from 320 px, double text size, axe and a keyboard-only run. No physical phone or screen reader. |
-| 6. Approved work survives, and stops when facts change | Met | DP-077 to DP-086 |
-| 7. Only a confirmed capture moves money, once | Met | DP-087 to DP-102 and 64 settlement variations |
-| 8. A buyer sees one bill, and workspaces stay apart | Met | DP-006, DP-007, DP-033 and DP-037 |
-| 9. Figures agree across app, slides and documents | Met | This script compares every percentage and rupee amount |
-| 10. A clean checkout reproduces it | Met | DP-112. Links stay pending. See [leader-checklist.md](leader-checklist.md). |
+| 1. Independent sample workspaces | Met | [Clean start](../scripts/fresh.mjs) and two visitors. No outside usability study. [5 cases](test-results.md#acceptance-cases) |
+| 2. Import amounts, corrections and retries | Met | [Clean and mixed files](../tests/browser/regress.spec.ts), including a ledger change between preview and commit. [14 cases](test-results.md#acceptance-cases) |
+| 3. Frozen estimates, sparse history and fallback | Met | [History tests](../tests/history.test.ts) and [calendar fallback](../tests/browser/queue.spec.ts). [15 cases](test-results.md#acceptance-cases) |
+| 4. Fair comparisons and inspectable mistakes | Met | [Model card](model-card.md) and [held-out results](../artifacts/report.json). [7 cases](test-results.md#acceptance-cases) |
+| 5. Phone layout and keyboard access | Met in emulation | [Keyboard, axe and viewport checks](../tests/browser/records.spec.ts), 320–1440 px and 200% text. No physical phone or screen reader. [14 cases](test-results.md#acceptance-cases) |
+| 6. Durable approval, worker delivery and suppression | Met | [Reminder checks](../tests/browser/followup.spec.ts) and [worker without a browser](../scripts/fresh.mjs). [15 cases](test-results.md#acceptance-cases) |
+| 7. Confirmed captures change the ledger once | Met | [Settlement variations](../tests/settlement.test.ts) and [receipt](images/07-receipt-390.png). [16 cases](test-results.md#acceptance-cases) |
+| 8. Scoped checkout, closed links and workspace reset | Met | [Buyer isolation](../tests/api.test.ts), [stale tab](../tests/browser/regress.spec.ts) and [reset](../tests/browser/records.spec.ts). [7 cases](test-results.md#acceptance-cases) |
+| 9. Figures across the app and submission | Met | [Screenshots](images/index.md), [ledger totals](rehearsal.md#full-payment) and [PDF checks](../scripts/pack.mjs). [7 cases](test-results.md#acceptance-cases) |
+| 10. Clean setup and local handoff | Met locally | [Leader checklist](leader-checklist.md). Hosting and independent leader rehearsal remain open. [5 cases](test-results.md#acceptance-cases) |
 
 Totals for every case are in [test-results.md](test-results.md).

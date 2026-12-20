@@ -2,7 +2,7 @@
 
 Nobody has been contacted. Every number on price is a hypothesis.
 
-## Interview guide, three consenting operators
+## Interviews with three consenting Chennai suppliers
 
 Do not mention the model first. Do not ask for real financial documents.
 
@@ -25,10 +25,10 @@ Then show the prototype and say nothing. Ask them to find a held buyer, explain 
 | Groups | Usual routine, or DuePilot |
 | Recorded first | Terms, invoice value, earlier lateness, contact volume |
 | Main measure | Share of matured invoices with a balance after the due day, unresolved ones included |
-| Also | Time to full payment with open invoices counted as censored, balance seven days after due, staff minutes, opt-outs, complaints, mistaken reminders |
+| Also | Days to full payment with open invoices counted as censored, balance seven days after due, staff minutes per 100 invoices, opt-outs, complaints, mistaken reminders |
 | Cash measure | Open rupees at the end of each day, added over the period |
 
-Fix the eligibility rules, sample size reasoning and follow-up window before the first record.
+Fix eligibility, sample size and follow-up time before the first record. Use coded buyer references, amount, terms, dates and outcomes. Each supplier controls contact permissions and alone sees its own identities. Restrict analysis to the assigned reviewer and agree a deletion date with each participant.
 
 ## What would change our minds
 

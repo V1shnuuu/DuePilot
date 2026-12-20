@@ -1,6 +1,6 @@
 # Model card: issue-v1
 
-Written by `npm run release:pack` from `artifacts/report.json`. Artifact `fbb156749747`, training source `41ef3384c8d9`.
+Written by `npm run release:pack` from `artifacts/report.json`. Artifact `ae3e515d6d94`, training source `3d47197d0971`.
 
 ## Purpose
 
@@ -22,11 +22,11 @@ Whether an invoice still has a balance after its due day, in India time. A part 
 
 Facts known when the invoice was issued: number of past outcomes, late share pulled towards the average, the last three outcomes, usual days late, older open invoices, the credit term, and this amount against the buyer's median. With fewer than three past outcomes it gives no estimate.
 
-Logistic regression, regularisation C = 0.01, chosen on a separate later window. Training uses invoices issued before 2025-07-01. Policy and test windows come after it. 50 test invoices belong to buyers never seen in training. The other buyers appear in both periods.
+Logistic regression, regularisation C = 0.01, chosen on a separate later window. Training uses invoices issued before 2025-07-01. Policy and test windows come after it. 50 buyers excluded from training had enough history to score 367 test invoices.
 
 ## Result
 
-Five daily picks on 113 test days that had more than five candidates. 2,040 candidate rows, 1,128 of them late. One invoice can be a candidate on several days.
+Five daily picks on 113 test days that had more than five candidates. 2,040 candidate rows, 1,128 of them late. Each invoice has one review opportunity. Each buyer contributes at most one invoice per day. All three strategies see the same list.
 
 | Order by | Chosen | Paid late | Share late | Of all late invoices | Late value chosen |
 |---|---|---|---|---|---|
@@ -51,13 +51,20 @@ Five daily picks on 113 test days that had more than five candidates. 2,040 cand
 | Different credit terms | 110 | 71.6% | 71.3% | 64.0% | +3.8 to +11.5 | −1.1 to +1.8 |
 | Payments recorded late | 115 | 67.0% | 65.7% | 45.7% | +16.7 to +25.9 | −0.5 to +3.0 |
 
-Intervals are in percentage points. A test with fewer than 30 days is not read as a result. When habits reverse, the model is worse than due date. It should then be switched off, and the list falls back to due-date order by itself if the artifact is missing.
+Intervals are in percentage points. Buyers can recur across days. Resampling two-week blocks instead of days gives +12.5 to +16.2 points against due date. The invoice-level Brier loss comparison resamples 500 buyer clusters. A test with fewer than 30 days is not read as a result. When habits reverse, the model is worse than due date. It should then be switched off, and the list falls back to due-date order by itself if the artifact is missing.
 
 ## Why the app uses it
 
-The decision rule came with the project brief and is stored in `model/manifest.json`. Use the model by default only if its lower bound against due date is above zero on the policy window, it is at least level with payment history, and neither the test nor a fresh random draw reverses that. It passed. A simple late-payment rate would be a reasonable choice too.
+The decision rule came with the project brief and is stored in `model/manifest.json`. Use the model by default only if its lower bound against due date is above zero on the policy window, it is at least level with payment history, and neither the test nor a fresh random draw reverses that. It passed on 56 constrained policy days with 954 candidates. A simple late-payment rate would be a reasonable choice too.
 
 ## Known errors and limits
+
+These held-out examples can be expanded on the Model evidence page. The daily limit was five.
+
+| Invoice | Cutoff at issue | Review date | Rank that day | Due date | Outcome |
+|---|---|---|---|---|---|
+| S0035-044 | 2026-04-15 | 2026-04-20 | 1 of 40 | 2026-04-22 | Selected an on-time invoice |
+| S0400-038 | 2026-05-01 | 2026-05-18 | 48 of 48 | 2026-05-22 | Missed a late invoice |
 
 - Scores are **not calibrated**. The app never shows a percentage chance.
 - It reacts slowly to a sudden change in one buyer.

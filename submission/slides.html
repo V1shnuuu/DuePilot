@@ -34,8 +34,8 @@ td:first-child{font-weight:600}
 .open h1{font-size:50px;line-height:55px;margin-top:20px}
 .open .big{font:500 62px/68px 'Source Serif 4 Variable',Georgia,serif;margin-top:34px}
 .mark{display:flex;align-items:center;gap:10px;font:650 24px/28px 'Source Sans 3 Variable',sans-serif}
-.crop{position:absolute;left:560px;top:52px;width:720px;height:668px;overflow:hidden;border:1px solid var(--grey);border-width:1px 0 0 1px}
-.crop img{display:block;width:1150px;max-width:none}
+.crop{position:absolute;left:534px;top:118px;width:700px;overflow:hidden;border:1px solid var(--grey)}
+.crop img{display:block;width:100%}
 .orders{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:44px}
 .orders td{padding:7px 14px 7px 0}
 /* 2 */
@@ -48,6 +48,8 @@ td:first-child{font-weight:600}
 .four figure{display:grid;grid-template-columns:330px 1fr;gap:18px}
 .four .clip{height:232px;overflow:hidden;border:1px solid var(--rule);background:var(--paper)}
 .four .clip img{border:0}
+.four figure:nth-child(2) .clip{height:204px}
+.four figure:nth-child(3) .clip{height:212px}
 .four figcaption{margin:0}
 /* 4 */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:60px}
@@ -58,7 +60,7 @@ td:first-child{font-weight:600}
 ul.plain{list-style:none}
 ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
 /* 5 */
-.phones{display:grid;grid-template-columns:270px 270px 1fr;gap:40px}
+.phones{display:grid;grid-template-columns:245px 245px 1fr;gap:40px}
 .phones .clip{height:530px;overflow:hidden;border:1px solid var(--grey);background:var(--canvas)}
 .phones img{border:0}
 </style>
@@ -71,7 +73,7 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
    <p class="mark"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h11l5 5v13H4z" fill="#0F5D4B"/><path d="M15 3v5h5z" fill="#9FC3B3"/><path d="m8 13.5 3 3 5-6" fill="none" stroke="#FFFDF8" stroke-width="2"/></svg>DuePilot</p>
    <h1>Which three invoices would you check today?</h1>
    <p class="big num">₹1,42,000</p>
-   <p style="margin-top:6px">open across eight invoices. <b>₹63,800</b> of it falls due on Friday.</p>
+   <p style="margin-top:6px">outstanding across eight invoices. Of that, <b>₹63,800</b> falls due on Friday.</p>
    <p class="lead" style="font-size:21px;line-height:30px;margin-top:22px">DuePilot orders the week by each buyer’s payment history, sends only the reminders you approve, and stops them once a payment is confirmed.</p>
   </div>
  </div>
@@ -81,7 +83,7 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
 
 <section class="slide" id="s2">
  <h1>How an operator chooses</h1>
- <p class="lead">A small distributor has one person, one spreadsheet and perhaps ten minutes a day for follow-up. Due date is the only order the spreadsheet offers.</p>
+ <p class="lead">Imagine one operator with a spreadsheet and ten minutes to follow up. Sorting by due date alone can hide buyers who often pay late.</p>
  <div class="body">
   <ol class="path">
    <li><h2>Export</h2><span>Open invoices leave the accounts package as a file.</span></li>
@@ -94,7 +96,7 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
    <div><h2>Our sample list by due date</h2><table><tbody>
     <tr><td>Delta, due today</td><td>0 of 4 paid late</td></tr><tr><td>Reed, Wednesday</td><td>1 of 4 paid late</td></tr><tr><td>Ashwood, Friday</td><td>3 of 5 paid late</td></tr><tr><td>Cove, Friday</td><td>First purchase</td></tr></tbody></table></div>
    <div><h2>The same list in DuePilot</h2><table><tbody>
-    <tr><td>Delta, due today</td><td>Due today always comes first</td></tr><tr><td style="color:var(--teal)">Ashwood, Friday</td><td>Up one place. Still time to act</td></tr><tr><td>Reed, Wednesday</td><td>Usually pays on time</td></tr><tr><td>Cove, Friday</td><td>No estimate. A person decides</td></tr></tbody></table></div>
+    <tr><td>Delta, due today</td><td>First on this list because it’s due today</td></tr><tr><td style="color:var(--teal)">Ashwood, Friday</td><td>Up one place. Still time to act</td></tr><tr><td>Reed, Wednesday</td><td>Usually pays on time</td></tr><tr><td>Cove, Friday</td><td>No estimate. A person decides</td></tr></tbody></table></div>
   </div>
  </div>
  <p class="foot"><span>This workflow is our assumption. We have not interviewed operators yet. The interview guide is ready.</span><span>2</span></p>
@@ -124,20 +126,20 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
     <span>Due date only</span><div class="track"><i data-width="p5.calendar" style="width:61.4%"></i></div><b data-fig="p5.calendar">61.4%</b>
    </div>
    <p style="margin-top:26px">Against due date the gain is <b data-fig="ci.calendar">+10.8 to +17.9 points</b>. Against payment history alone it is <b data-fig="ci.history">−0.2 to +3.4 points</b>, which includes zero.</p>
-   <p style="margin-top:14px">When buyers’ habits reverse, the model loses to due date: <b data-fig="p5.drift.model">46.5%</b> against <b data-fig="p5.drift.calendar">59.5%</b>.</p>
+   <p style="margin-top:14px">When habits reverse, the model trails due date at <b data-fig="p5.drift.model">46.5%</b> against <b data-fig="p5.drift.calendar">59.5%</b>.</p>
   </div>
   <div>
    <h2>How it was measured</h2>
    <ul class="plain">
     <li><b>Question.</b> Will this invoice still have a balance after its due day?</li>
-    <li><b>Inputs.</b> Only what was known at the issue date: how many earlier invoices were late, how recent ones went, and how this amount compares.</li>
-    <li><b>Split.</b> Trained on earlier months, tested on 1 January to 1 June 2026, never mixed.</li>
+    <li><b>Inputs.</b> At issue time we compare the amount, previous delays and the last three outcomes.</li>
+    <li><b>Split.</b> Trained on earlier months, tested on invoices issued from January through May 2026.</li>
     <li><b>No history.</b> With fewer than three past outcomes it makes no estimate and says so.</li>
-    <li><b>Limits of use.</b> It sets the order of a list. It is not a credit score and never decides who is contacted.</li>
+    <li><b>Limits of use.</b> The estimate only orders the list. People decide whom to contact.</li>
    </ul>
   </div>
  </div>
- <p class="foot"><span>Synthetic payment histories only. 95% intervals, resampled by day. Model <span data-fig="version">issue-v1</span>, artifact <span data-fig="artifact">fbb15674</span>.</span><span>4</span></p>
+ <p class="foot"><span>Synthetic payment histories only. 95% intervals, resampled by day. Model <span data-fig="version">issue-v1</span>, artifact <span data-fig="artifact">ae3e515d</span>.</span><span>4</span></p>
 </section>
 
 <section class="slide" id="s5">
@@ -159,17 +161,17 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
 
 <section class="slide" id="s6">
  <h1>When reminders must stop</h1>
- <p class="lead" style="max-width:1120px">Approval is not the last check. The worker reads the ledger again at the moment of delivery.</p>
+ <p class="lead" style="max-width:1120px">The worker checks the ledger again just before delivering each approved message.</p>
  <div class="body" style="margin-top:20px">
   <table>
    <thead><tr><th style="width:310px">What happened</th><th style="width:330px">Outstanding balance</th><th>Reminders</th></tr></thead>
    <tbody>
     <tr><td>Paid in full</td><td>Falls once, even if the event repeats</td><td>Cancelled</td></tr>
-    <tr><td>Paid in part</td><td>Falls by that amount</td><td>Cancelled until someone reviews the new balance</td></tr>
-    <tr><td>Quantity or price disputed</td><td>Unchanged</td><td>Cancelled, and stay off after the owner resolves it</td></tr>
-    <tr><td>Buyer says it is already paid</td><td>Unchanged until the payment is matched</td><td>Cancelled</td></tr>
+    <tr><td>Paid in part</td><td>Falls by that amount</td><td>Require a fresh review of the balance</td></tr>
+    <tr><td>Quantity or price disputed</td><td>Unchanged</td><td>On hold. Resolving the dispute does not restart them.</td></tr>
+    <tr><td>Buyer says it is already paid</td><td>Unchanged until the payment is matched</td><td>Paused for review</td></tr>
     <tr><td>Buyer promises a date</td><td>Unchanged</td><td>Wait until after that date</td></tr>
-    <tr><td>Buyer opts out</td><td>Unchanged</td><td>Cancelled for every invoice of that buyer</td></tr>
+    <tr><td>Buyer opts out</td><td>Unchanged</td><td>Stopped across all of that buyer’s invoices</td></tr>
     <tr><td>Payment being confirmed</td><td>Unchanged</td><td>Held back until the result is known</td></tr>
     <tr><td>Evening or weekend</td><td>Unchanged</td><td>Moved to the next office opening</td></tr>
    </tbody>
@@ -216,15 +218,15 @@ ul.plain li{padding:10px 0;border-bottom:1px solid var(--rule)}
   <table>
    <thead><tr><th style="width:250px">Kind of evidence</th><th style="width:470px">What we can say</th><th>Where to look</th></tr></thead>
    <tbody>
-    <tr><td>Software behaviour</td><td><span data-fig="tests">377</span> automated checks passed on the latest run, including the full path from list to receipt.</td><td>Test results, or repeat it with one command</td></tr>
+    <tr><td>Software behaviour</td><td><span data-fig="tests">395</span> automated checks passed on the latest run, including the full path from list to receipt.</td><td>Test results, or repeat it with one command</td></tr>
     <tr><td>Synthetic measurement</td><td>Five daily picks found late invoices <span data-fig="p5.model">75.8%</span> of the time, against <span data-fig="p5.calendar">61.4%</span> by due date.</td><td>Model evidence page and model card</td></tr>
     <tr><td>Business assumption</td><td>₹799 a month could leave ₹439 before acquisition and fixed costs.</td><td>Previous slide</td></tr>
     <tr><td>Not yet known</td><td>Whether an owner will trust the order enough to change a daily routine, without sending more unwanted messages.</td><td>The two-cycle pilot</td></tr>
    </tbody>
   </table>
   <div class="two" style="margin-top:34px">
-   <p><b>Working today:</b> a local sandbox with its own ledger, reminder worker, internal inbox and payment simulator. Anyone can open a separate sample without an account.</p>
-   <p><b>Needed before real use:</b> consented data, an authorised messaging channel, a licensed payment provider with its own integration tests, and a security review.</p>
+   <p><b>The local sandbox</b> runs its own ledger, reminder worker, internal inbox and payment simulator. Each visitor gets a separate sample without an account.</p>
+   <p><b>Before real use</b> we need permission to use customer data, an authorised messaging channel, provider integration tests and a security review.</p>
   </div>
  </div>
  <p class="foot"><span>No hosted address or external integration is claimed in this deck.</span><span>8</span></p>

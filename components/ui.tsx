@@ -5,9 +5,9 @@ import Link from 'next/link'
 import {money} from '../domain/core'
 
 export class ApiError extends Error{constructor(public code:string,message:string,public status:number,public reference?:string){super(message)}}
-export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal):Promise<T>{
+export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal,view?:string):Promise<T>{
  let res:Response
- try{res=await fetch('/api/v1/'+path,{method:body===undefined?'GET':'POST',signal,headers:body===undefined||body instanceof FormData?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)})}
+ try{res=await fetch('/api/v1/'+path,{method:body===undefined?'GET':'POST',signal,headers:{...(view?{'X-Invoice-View':view}:{}),...(body===undefined||body instanceof FormData?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)})}
  catch(e){if((e as Error).name==='AbortError')throw e;throw new ApiError('offline','No reply yet, so this may or may not have been saved. Check the latest state before trying again.',0)}
  const json=await res.json().catch(()=>null)
  if(!res.ok)throw new ApiError(json?.error?.code??'failed',json?.error?.message??'Something went wrong. Try again.',res.status,json?.error?.reference)
@@ -39,7 +39,7 @@ const icons={ok:CircleCheck,pending:Clock3,critical:CircleAlert,plain:CalendarDa
 export function State({tone,children}:{tone:keyof typeof icons,children:React.ReactNode}){const I=icons[tone];return <span className={'state '+tone}><I size={16} aria-hidden/>{children}</span>}
 export function Note({tone='ok',children,id}:{tone?:'ok'|'pending'|'critical',children:React.ReactNode,id?:string}){const I=icons[tone];return <div id={id} className={'note '+(tone==='ok'?'':tone)}><I size={18} aria-hidden/><div>{children}</div></div>}
 export function Problem({error,children}:{error:ApiError|null,children?:React.ReactNode}){
- return <div role="alert">{error&&<Note tone="critical"><p>{error.message}</p>{children}{error.code==='session'&&<p><Link href="/">Open the sample business</Link></p>}{error.reference&&<p className="small">Reference {error.reference}</p>}</Note>}</div>
+ return <div role="alert">{error&&<Note tone="critical"><p>{error.message}</p>{children}{error.code==='session'&&<p><Link tabIndex={0} href="/">Open the sample business</Link></p>}{error.reference&&<p className="small">Reference {error.reference}</p>}</Note>}</div>
 }
 /** Native modal. The browser traps focus, closes on Escape and returns focus to the opener. */
 export function Dialog({title,children,onClose}:{title:string,children:React.ReactNode,onClose:()=>void}){

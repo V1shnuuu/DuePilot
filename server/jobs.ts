@@ -47,6 +47,7 @@ export function preview(t:string,actor:string,ref:string,slots:Slot[],time?:stri
  check(!deny.length&&!p.paused&&i.remaining&&!i.pending&&slots.length+count<=3,deny[0]??'This invoice cannot receive another reminder right now.')
  check(slots.length+count+live.length<=3,'Three reminders is the limit for one invoice. '+(count+live.length)+' '+(count+live.length===1?'is':'are')+' already delivered or scheduled.')
  const proposals=slots.map(slot=>{
+ if(offset[slot]<0)check(!one("SELECT 1 FROM job WHERE t=? AND ref=? AND slot IN ('early4','early2') AND state IN ('planned','leased','deferred','delivered')",t,ref),'An early reminder was already scheduled or delivered.')
  const ap=appointment(i.due,slot,p,now)
  check(!ap.expired,'That early slot has expired. Choose an overdue slot.')
  const g=guard({now:ap.at,due:i.due,slot,policy:p,remaining:i.remaining,changed:false,blockers:[],count,previous})
@@ -88,6 +89,11 @@ export function deliver(j:Row,real=Date.now(),fault?:()=>void){
  if(!one("SELECT 1 FROM job WHERE t=? AND id=? AND lease=? AND state='leased' AND untilReal>?",t,id,lease,real))return 'lost'
  const i=invoice(t,ref),p=policy(t),now=workspace(t).clock
  const g=guard({now,due:i.due,slot:j.slot,policy:p,remaining:i.remaining,changed:i.rev!==j.invoiceRev||i.contactRev!==j.contactRev||p.rev!==j.policyRev||j.amount!==i.remaining,blockers:blockers(i,holds(t,ref,now)),pending:i.pending,...timing(t,i)})
+ // Also protect work queued before the one-early-reminder rule was enforced.
+ if(offset[j.slot as Slot]<0&&i.remaining&&one("SELECT 1 FROM job WHERE t=? AND ref=? AND slot IN ('early4','early2') AND state='delivered'",t,ref)){
+  g.state='expired'
+  g.reasons.push('Early reminder already delivered')
+ }
  const later=one(`SELECT 1 FROM job WHERE t=? AND ref=? AND at>? AND at<=? AND state IN ('planned','leased','deferred','delivered')`,t,ref,j.at,now)
  if(later&&g.state==='ready'){g.state='expired';g.reasons.push('Superseded by later appointment')}
  if(g.state!=='ready'){

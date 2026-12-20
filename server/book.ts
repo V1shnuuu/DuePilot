@@ -4,13 +4,14 @@ import book from '../database/book.json'
 import {uid,hash,one,many,run,log,tx,workspace,invoice,type Row} from './db'
 import {instant,addDays,civil,distance,paise,money,requireThat} from '../domain/core'
 import {schema,transform,infer,type History,type Model} from '../domain/predict'
+import {supportsModel} from './evaluation'
 export const initial=instant('2026-12-14','10:00')
 export function loadModel(dir=resolve(process.env.DUEPILOT_ARTIFACTS||'artifacts')){
  try{
  const raw=readFileSync(resolve(dir,'weights.json'),'utf8')
  const model=schema.parse(JSON.parse(raw))
  const report=JSON.parse(readFileSync(resolve(dir,'report.json'),'utf8'))
- if(report.artifact!==hash(raw)||report.enabled!==model.enabled||!report.test?.budget?.['5+']?.stats||report.version!==model.version)throw Error()
+ if(report.artifact!==hash(raw)||report.enabled!==model.enabled||report.version!==model.version||!supportsModel(report,model))throw Error()
  return {model,report}
  }catch{return {model:null,report:null}}
 }

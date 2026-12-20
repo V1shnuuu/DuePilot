@@ -26,15 +26,22 @@ claim, deliver and prepare open their own tx(). Everything else is wrapped once 
 - Submission pack in `submission/`, notes in `docs/`.
 
 ## Order for a release
-1. `npm.cmd run verify`  2. `npm.cmd run verify:fresh`  3. `npm.cmd run record`  4. `npm.cmd run release:pack`. Any change to the interface means doing all four again. Look at `output/pdf/*.png` afterwards.
+1. `npm.cmd run verify`  2. `npm.cmd run verify:fresh`  3. `npm.cmd run load`  4. `npm.cmd run record`  5. `npm.cmd run release:pack`. Repeat all five after an interface change. Look at `output/pdf/*.png` afterwards.
 
 ## Debugging pass, 19 Dec evening
 - `tests/fuzz.test.ts`: seeded random actions with ledger and contact-rule invariants. Six seeds run in the suite. Longer search: `FUZZ_SEEDS=110 FUZZ_FROM=1000`.
 - `tests/browser/regress.spec.ts`: the bugs found by probing, random clicking and slow loading.
 - `server/db.ts` copies `node:sqlite` rows. Their null prototype cannot cross into a client component.
 - Buttons and inputs that matter on first load use `useReady`, so an early tap is not lost.
-- WebKit and Firefox are not part of `verify`. Their browsers were downloaded to the session scratchpad, which is temporary. WebKit does not Tab to links by default, so the keyboard cases fail there.
+- WebKit and Firefox require separate Playwright runs. Explicit tab stops now keep links reachable on Windows WebKit. See the review below.
 - The owner's commit `72c398c` predates these fixes.
+
+## Local review, 20 December 2026 IST
+
+- All ten gates addressed. Local and emulated evidence is in [the release review](docs/release-review.md) and [the gate report](submission/evidence.md).
+- 386 core tests passed. The deeper randomized run covered 300 seeds with 70 actions each. The separate reruns passed all 73 browser tests on each of Chromium, WebKit and Firefox. DP-113 and DP-119 remain unrun.
+- Regenerated model evidence, all eight screenshots, captioned recording and PDFs. The combined PDF contains the concept first and eight slides. The recording stays outside Git.
+- Copyable content is in [fields](submission/fields.md). Check signed-in rules and deadlines before attaching anything.
 
 ## Left for the owner
 Portal submission, roster, college IDs, hosting, video upload, a physical phone test, a screen reader test, Tamil review, interviews, commit and push.

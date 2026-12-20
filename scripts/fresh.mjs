@@ -1,7 +1,7 @@
 // Proves the README path: copies only the files that would be committed, installs from the lockfile, starts the demo,
 // walks the judge path over HTTP, stops the process and checks that the last result is still there after a restart.
 import {spawn,spawnSync} from 'node:child_process'
-import {cpSync,existsSync,mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdirSync,mkdtempSync,rmSync,writeFileSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
@@ -29,7 +29,12 @@ try{
  const npm=process.platform==='win32'?process.execPath.replace(/node\.exe$/i,'node_modules/npm/bin/npm-cli.js'):'npm',args=['ci','--prefer-offline','--no-audit','--no-fund']
  const i=spawnSync(process.platform==='win32'?process.execPath:npm,process.platform==='win32'?[npm,...args]:args,{cwd:dir,env,encoding:'utf8'});assert.equal(i.status,0,i.stderr);log('installed from the lockfile')
  await start();log('built and running')
- await call('demo/sessions',{mode:'sample'});assert.equal((await call('collections')).total,14200000)
+ await call('demo/sessions',{mode:'sample'})
+ const opening=await call('collections')
+ assert.equal(opening.total,14200000)
+ assert.equal(opening.ordering,'model','The checked-in model did not load')
+ assert.deepEqual(opening.candidates.map(i=>i.ref),['DP-1047','DP-1042','DP-1046','DP-1045'])
+ log('frozen model loaded, recommended order verified')
  const p=await call('invoices/DP-1042/reminder-preview',{slotKeys:['early4','first']});await call('invoices/DP-1042/schedules',{previewId:p.previewId,requestKey:crypto.randomUUID()});await call('demo/advance',{minutes:30})
  let items=[];for(let n=0;n<40&&!items.length;n++){await new Promise(r=>setTimeout(r,250));items=(await call('inbox')).items}
  assert.equal(items.length,1);log('the separate worker delivered one message')
@@ -40,4 +45,4 @@ try{
  status='passed';note='A clean copy installed, built, ran the judge path and kept its records after a restart.'
 }catch(e){note=String(e.message??e).slice(0,600);console.error(e);process.exitCode=1}
 finally{stop();await new Promise(r=>setTimeout(r,1500));try{rmSync(dir,{recursive:true,force:true,maxRetries:5,retryDelay:400})}catch{console.log('Left behind: '+dir)}}
-mkdirSync('output',{recursive:true});writeFileSync('output/fresh.json',JSON.stringify({status,note,seconds:Math.round((Date.now()-started)/1000),finished:new Date().toISOString()}));log(status)
+mkdirSync('output',{recursive:true});writeFileSync('output/fresh.json',JSON.stringify({status,note,build:existsSync('.next/BUILD_ID')?readFileSync('.next/BUILD_ID','utf8').trim():null,seconds:Math.round((Date.now()-started)/1000),finished:new Date().toISOString()}));log(status)

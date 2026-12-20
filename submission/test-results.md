@@ -1,20 +1,20 @@
 # Test results
 
-Written by `npm run verify` from the logs of one run. Finished 2026-12-19T14:28:48.312Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
+Written by `npm run verify` from the logs of one run. Finished 2026-12-20T04:57:54.799Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
 
 | Check | Result | Seconds |
 |---|---|---|
-| install | passed | 0.9 |
-| model | passed | 3.2 |
-| unit | passed | 4.2 |
-| lint | passed | 6.1 |
-| build | passed | 11.3 |
-| types | passed | 2.1 |
-| browser | passed | 43.6 |
+| unit | passed | 5.3 |
+| install | passed | 5.5 |
+| build | passed | 15.6 |
+| model | passed | 16.4 |
+| types | passed | 2.2 |
+| lint | passed | 31.2 |
+| browser | passed | 51.4 |
 
 | Set | Passed | Failed | Skipped | Not run |
 |---|---|---|---|---|
-| Test functions | 377 | 0 | 0 | 0 |
+| Test functions | 395 | 0 | 0 | 0 |
 | Acceptance cases DP-001 to DP-119 | 117 | 0 | 0 | 2 |
 | Worked variations A to D | 259 | 0 | 0 | 0 |
 | Benchmarks E1 to E10 | 10 | 0 | 0 | 0 |
@@ -43,7 +43,7 @@ A case passes when a named automated check for it passed. That check covers the 
 | DP-016 Due day still current | passed | unit: overdue begins at local midnight |
 | DP-017 Cross midnight | passed | unit: overdue begins at local midnight |
 | DP-018 Cash allocation invariant | passed | unit: opening sheet from stored records |
-| DP-019 Clean sample | passed | unit: clean file, mixed file and a retried commit |
+| DP-019 Clean sample | passed | unit: clean file, mixed file and a retried commit; browser: preview changes, retries and the two canonical CSV files reconcile |
 | DP-020 BOM and quoted fields | passed | unit: byte-order mark, quoted commas and CRLF |
 | DP-021 Conflicting headers | passed | unit: duplicate headers are refused and a wrong header can be mapped; browser: unknown headers can be matched without duplicates, also in large text |
 | DP-022 Malformed quote | passed | unit: malformed quotes name the line |
@@ -53,15 +53,15 @@ A case passes when a named automated check for it passed. That check covers the 
 | DP-026 Blank optional contact | passed | unit: an invoice without a contact cannot be scheduled |
 | DP-027 Repeat exact row | passed | unit: clean file, mixed file and a retried commit |
 | DP-028 Same ref, changed amount | passed | unit: clean file, mixed file and a retried commit |
-| DP-029 Preview then stale commit | passed | unit: a ledger change makes an older preview stale |
+| DP-029 Preview then stale commit | passed | unit: a ledger change makes an older preview stale; browser: preview changes, retries and the two canonical CSV files reconcile |
 | DP-030 Repeat commit after timeout | passed | unit: clean file, mixed file and a retried commit; browser: a lost import reply is checked with the same key and adds one batch |
-| DP-031 Partial review choices | passed | unit: row errors leave the good rows intact; browser: rejected rows are named, reachable by keyboard and need a choice |
+| DP-031 Partial review choices | passed | unit: row errors leave the good rows intact; browser: rejected rows are named, reachable by keyboard and need a choice; browser: preview changes, retries and the two canonical CSV files reconcile |
 | DP-032 Export untrusted cells | passed | unit: ledger export is scoped and safe; unit: exports neutralise spreadsheet formulas |
-| DP-033 Demo fresh workspace | passed | unit: each visitor gets an isolated workspace; unit: session creation is rate limited; unit: settings, jobs and database stay inside the private folder |
+| DP-033 Demo fresh workspace | passed | unit: each visitor gets an isolated workspace; unit: session creation is rate limited within each minute; unit: settings, jobs and database stay inside the private folder |
 | DP-034 Operator policy boundaries | passed | unit: owner rules are checked at the moment of the change; browser: an operator sees who can decide, and cannot move the clock |
 | DP-035 Owner approval | passed | unit: a saved policy is durable and invalidates older approvals; browser: rules save once, unknown wording is refused, model details are honest |
 | DP-036 Expired session | passed | unit: an expired session reveals nothing and keeps the records; browser: an ended session explains itself and shows no records |
-| DP-037 Buyer workspace isolation | passed | unit: a buyer sees one bill, and only a confirmed event settles it |
+| DP-037 Buyer workspace isolation | passed | unit: a buyer sees one bill, and only a confirmed event settles it; browser: an older checkout tab cannot act on a newly opened bill |
 | DP-038 Role downgrade while editing | passed | unit: owner rules are checked at the moment of the change |
 | DP-039 Mature label positive | passed | unit: labels follow the IST due boundary |
 | DP-040 Mature label negative | passed | unit: labels follow the IST due boundary; unit: overdue begins at local midnight |
@@ -120,7 +120,7 @@ A case passes when a named automated check for it passed. That check covers the 
 | DP-093 Unknown reference | passed | unit: unmatched events go to review without allocation |
 | DP-094 Amount disagreement | passed | unit: unmatched events go to review without allocation |
 | DP-095 Currency disagreement | passed | unit: unmatched events go to review without allocation |
-| DP-096 Expired link | passed | unit: expired and revoked links stay closed; browser: a link that closes while open cannot start a payment |
+| DP-096 Expired link | passed | unit: expired and revoked links stay closed; browser: a link that closes while open cannot start a payment; browser: an older checkout tab cannot act on a newly opened bill |
 | DP-097 Revoked link | passed | unit: expired and revoked links stay closed; unit: a receipt stays readable after its link closes; browser: a closed link leads back to the invoice, not to a payment |
 | DP-098 Partial settlement | passed | unit: 18,000 partial sheet; browser: ₹18,000 through the checkout page leaves exactly ₹24,800 |
 | DP-099 Overpayment review | passed | unit: unmatched events go to review without allocation |
@@ -132,7 +132,7 @@ A case passes when a named automated check for it passed. That check covers the 
 | DP-105 Dispute review role | passed | unit: an operator records a dispute, the owner resolves it, and both stay in the history; unit: resolving a dispute is accepted once and never restarts old reminders; browser: a dispute is resolved once, the note is kept, and nothing is sent |
 | DP-106 Data export scope | passed | unit: ledger export is scoped and safe; unit: exports neutralise spreadsheet formulas |
 | DP-107 Immutable prior record | passed | unit: the trail is ordered and cannot be edited; unit: a renamed buyer never rewrites a delivered message or a receipt |
-| DP-108 Compare across same population | passed | model: the report matches the frozen artifact and keeps the losing scenario |
+| DP-108 Compare across same population | passed | model: the report matches the frozen artifact and keeps the losing scenario; browser: inspect both actual mistakes and compare the same daily budgets |
 | DP-109 Missing experiment data | passed | unit: a damaged or missing artifact disables ranking without a crash |
 | DP-110 Docs claim parity | passed | scripts/pack.mjs compares every figure in the PDFs with the frozen report |
 | DP-111 Cash cycle not claimed | passed | scripts/pack.mjs scans for cash-cycle claims |

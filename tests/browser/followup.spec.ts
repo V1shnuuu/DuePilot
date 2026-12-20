@@ -18,6 +18,7 @@ test('A13.4 DP-074 DP-080 · a balance or dispute that changes during preview mu
 })
 test('A14.2 A14.3 A14.4 DP-081 · another time keeps office hours and explains weekend moves',async({page})=>{
  await page.setViewportSize({width:320,height:700});await sample(page);await review(page);const d=page.getByRole('dialog')
+ await expect(d.getByRole('button',{name:'Approve 2 reminders'})).toBeEnabled()
  await d.getByRole('button',{name:'Choose another time'}).click();const t=d.getByLabel('Time of day (IST)');await t.fill('15:45')
  await expect(d.getByRole('checkbox',{name:/1 day after Mon 21 Dec · 15:45 IST Moved from Sat 19 Dec · 15:45 IST to the next office opening/})).toBeChecked()
  await t.fill('19:00');await expect(d.getByRole('alert').filter({hasText:'Choose a time inside office hours.'})).toBeVisible();await fits(page)
@@ -109,6 +110,8 @@ test('A23 A23.4 DP-098 · ₹18,000 through the checkout page leaves exactly ₹
 test('A24.1 A24.4 DP-091 · a dropped reply after confirmation still settles once',async({page})=>{
  await sample(page);const pay=await buyer(page);const start=pay.getByRole('button',{name:'Start test payment'});await expect(start).toBeEnabled();await start.focus();await pay.keyboard.press('Enter')
  let n=0;await pay.route('**/outcomes',async r=>{if(n++)await r.continue();else{await r.fetch();await r.abort()}})
+ await expect(pay.getByRole('heading',{name:'Test UPI request'})).toBeFocused()
  const go=pay.getByRole('button',{name:'Simulate successful test payment'});await go.focus();await pay.keyboard.press('Enter');await pay.getByRole('button',{name:'Check receipt'}).click()
+ expect(n).toBe(1)
  await expect(pay.getByRole('heading',{name:'Paid in sandbox'})).toBeFocused();expect((await call(page,'collections')).total).toBe(9920000)
 })

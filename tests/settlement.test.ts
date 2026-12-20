@@ -2,8 +2,24 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {attempt,approved,bill,blank,db,deliver,job,jobs,left,many,one,open,paise,pay,run,suite,tx,inbox} from './helpers'
 import {money} from '../domain/core'
+import {collections} from '../server/view'
 
 const cases=suite('B')
+test('Conflicting notification retries do not duplicate or reopen an exception',()=>{
+ const t=blank()
+ bill(t,'MAIN',10000)
+ const a=attempt(t,'MAIN',5000),event=pay.simulate(t,a.id,'confirmed')
+ deliver(event)
+ const changed={...event,amount:5001}
+ assert.equal(deliver(changed).status,'review')
+ assert.equal(deliver(changed).repeated,true)
+ const rows=many('SELECT id FROM exception WHERE t=?',t)
+ assert.equal(rows.length,1)
+ tx(()=>pay.resolveException(t,rows[0].id,false,'owner'))
+ assert.equal(deliver(changed).repeated,true)
+ assert.equal(pay.questions(t,'MAIN').length,0)
+ assert.equal(left(t,'MAIN'),5000)
+})
 test('B · every settlement case was found in the reference file',()=>assert.equal(cases.flatMap(c=>c.rows).length,64))
 for(const c of cases){
  const m=/Issue (₹[\d,.]+\d) and leave (₹[\d,.]*\d) open elsewhere\. The initial book must show (₹[\d,.]*\d)\. The split-payment path uses (₹[\d,.]*\d) followed by (₹[\d,.]*\d)/.exec(c.text)!
@@ -39,6 +55,7 @@ for(const c of cases){
    }else if(kind===5){
     const a=attempt(t,'MAIN',first);deliver(pay.simulate(t,a.id,'confirmed'))
     const b=attempt(t,'MAIN');deliver(pay.simulate(t,b.id,'confirmed'))
+    assert.deepEqual(collections(t).settled.map(r=>r.afterReceipt),[0,second])
     settled(0,2);assert.equal(new Set(refs().map(r=>r.receipt)).size,2)
     assert.equal(one('SELECT count(*) n FROM access WHERE t=? AND revoked IS NULL',t)!.n,0)
    }else if(kind===6){

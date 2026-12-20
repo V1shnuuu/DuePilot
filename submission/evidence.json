@@ -1,7 +1,22 @@
 {
- "generated": "2026-12-19T14:28:48.312Z",
- "build": "icGx04GdVDezNbEKd3Wgw",
- "model": "fbb1567497472dcd4ade6ea85c4a2262c7eab4e568dc2adc2983afb7ae3f3246",
+ "generated": "2026-12-20T04:57:54.799Z",
+ "build": "8UhlG_iopOSLuHkzXSoE1",
+ "model": "ae3e515d6d944e4305a380db9cad62efea1ac6d3e063564697e1311e2f69b7fe",
+ "figures": {
+  "p5.model": "75.8%",
+  "p5.history": "74.2%",
+  "p5.calendar": "61.4%",
+  "p5.drift.model": "46.5%",
+  "p5.drift.calendar": "59.5%",
+  "ci.calendar": "+10.8 to +17.9 points",
+  "ci.history": "−0.2 to +3.4 points",
+  "days": "113",
+  "candidates": "2,040",
+  "late": "1,128",
+  "version": "issue-v1",
+  "artifact": "ae3e515d",
+  "tests": "395"
+ },
  "claims": [
   {
    "id": "flow",
@@ -10,7 +25,7 @@
    "source": "Harborline sample",
    "command": "npm run verify",
    "evidence": "submission/test-results.md",
-   "limit": "One machine, one browser engine, simulated payment."
+   "limit": "Core suite on one machine using Chromium and simulated payments."
   },
   {
    "id": "amounts",
@@ -23,16 +38,16 @@
   },
   {
    "id": "tests",
-   "statement": "Automated checks: 377 passed, 0 failed, 0 skipped.",
+   "statement": "Automated checks: 395 passed, 0 failed, 0 skipped.",
    "category": "measured software",
-   "source": "Build icGx04GdVDezNbEKd3Wgw",
+   "source": "Build 8UhlG_iopOSLuHkzXSoE1",
    "command": "npm run verify",
    "evidence": "submission/test-results.md",
    "limit": "A check covers the stated outcome only."
   },
   {
    "id": "ranking",
-   "statement": "Five daily picks were paid late 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone.",
+   "statement": "With five daily picks, the share that went late was 75.8% of the time, against 61.4% by due date and 74.2% by payment history alone.",
    "category": "measured on synthetic data",
    "source": "Seed 241219, issue-v1",
    "command": "npm run model",
@@ -41,7 +56,7 @@
   },
   {
    "id": "history",
-   "statement": "The gain over payment history alone is not established: −0.2 to +3.4 points.",
+   "statement": "The interval for the gain over history alone spans zero at −0.2 to +3.4 points.",
    "category": "measured on synthetic data",
    "source": "Seed 241219",
    "command": "npm run model",
@@ -97,10 +112,187 @@
    "id": "video",
    "statement": "A silent captioned recording of the running app.",
    "category": "measured software",
-   "source": "Build icGx04GdVDezNbEKd3Wgw, 103 seconds",
+   "source": "Build 8UhlG_iopOSLuHkzXSoE1, 105 seconds",
    "command": "npm run record",
    "evidence": "submission/walkthrough.md",
    "limit": "Local file. Not uploaded."
+  }
+ ],
+ "gates": [
+  {
+   "gate": "1. Independent sample workspaces",
+   "result": "Met",
+   "proof": "[Clean start](../scripts/fresh.mjs) and two visitors. No outside usability study.",
+   "cases": [
+    "DP-001",
+    "DP-002",
+    "DP-003",
+    "DP-033",
+    "DP-112"
+   ]
+  },
+  {
+   "gate": "2. Import amounts, corrections and retries",
+   "result": "Met",
+   "proof": "[Clean and mixed files](../tests/browser/regress.spec.ts), including a ledger change between preview and commit.",
+   "cases": [
+    "DP-019",
+    "DP-020",
+    "DP-021",
+    "DP-022",
+    "DP-023",
+    "DP-024",
+    "DP-025",
+    "DP-026",
+    "DP-027",
+    "DP-028",
+    "DP-029",
+    "DP-030",
+    "DP-031",
+    "DP-032"
+   ]
+  },
+  {
+   "gate": "3. Frozen estimates, sparse history and fallback",
+   "result": "Met",
+   "proof": "[History tests](../tests/history.test.ts) and [calendar fallback](../tests/browser/queue.spec.ts).",
+   "cases": [
+    "DP-039",
+    "DP-040",
+    "DP-041",
+    "DP-042",
+    "DP-043",
+    "DP-044",
+    "DP-045",
+    "DP-046",
+    "DP-047",
+    "DP-048",
+    "DP-049",
+    "DP-050",
+    "DP-051",
+    "DP-057",
+    "DP-109"
+   ]
+  },
+  {
+   "gate": "4. Fair comparisons and inspectable mistakes",
+   "result": "Met",
+   "proof": "[Model card](model-card.md) and [held-out results](../artifacts/report.json).",
+   "cases": [
+    "DP-052",
+    "DP-053",
+    "DP-054",
+    "DP-056",
+    "DP-058",
+    "DP-059",
+    "DP-108"
+   ]
+  },
+  {
+   "gate": "5. Phone layout and keyboard access",
+   "result": "Met in emulation",
+   "proof": "[Keyboard, axe and viewport checks](../tests/browser/records.spec.ts), 320–1440 px and 200% text. No physical phone or screen reader.",
+   "cases": [
+    "DP-060",
+    "DP-061",
+    "DP-062",
+    "DP-063",
+    "DP-064",
+    "DP-065",
+    "DP-066",
+    "DP-067",
+    "DP-068",
+    "DP-069",
+    "DP-070",
+    "DP-071",
+    "DP-072",
+    "DP-117"
+   ]
+  },
+  {
+   "gate": "6. Durable approval, worker delivery and suppression",
+   "result": "Met",
+   "proof": "[Reminder checks](../tests/browser/followup.spec.ts) and [worker without a browser](../scripts/fresh.mjs).",
+   "cases": [
+    "DP-004",
+    "DP-073",
+    "DP-074",
+    "DP-075",
+    "DP-076",
+    "DP-077",
+    "DP-078",
+    "DP-079",
+    "DP-080",
+    "DP-081",
+    "DP-082",
+    "DP-083",
+    "DP-084",
+    "DP-085",
+    "DP-086"
+   ]
+  },
+  {
+   "gate": "7. Confirmed captures change the ledger once",
+   "result": "Met",
+   "proof": "[Settlement variations](../tests/settlement.test.ts) and [receipt](images/07-receipt-390.png).",
+   "cases": [
+    "DP-087",
+    "DP-088",
+    "DP-089",
+    "DP-090",
+    "DP-091",
+    "DP-092",
+    "DP-093",
+    "DP-094",
+    "DP-095",
+    "DP-096",
+    "DP-097",
+    "DP-098",
+    "DP-099",
+    "DP-100",
+    "DP-101",
+    "DP-102"
+   ]
+  },
+  {
+   "gate": "8. Scoped checkout, closed links and workspace reset",
+   "result": "Met",
+   "proof": "[Buyer isolation](../tests/api.test.ts), [stale tab](../tests/browser/regress.spec.ts) and [reset](../tests/browser/records.spec.ts).",
+   "cases": [
+    "DP-006",
+    "DP-007",
+    "DP-033",
+    "DP-037",
+    "DP-096",
+    "DP-097",
+    "DP-104"
+   ]
+  },
+  {
+   "gate": "9. Figures across the app and submission",
+   "result": "Met",
+   "proof": "[Screenshots](images/index.md), [ledger totals](rehearsal.md#full-payment) and [PDF checks](../scripts/pack.mjs).",
+   "cases": [
+    "DP-066",
+    "DP-087",
+    "DP-106",
+    "DP-110",
+    "DP-111",
+    "DP-116",
+    "DP-118"
+   ]
+  },
+  {
+   "gate": "10. Clean setup and local handoff",
+   "result": "Met locally",
+   "proof": "[Leader checklist](leader-checklist.md). Hosting and independent leader rehearsal remain open.",
+   "cases": [
+    "DP-005",
+    "DP-112",
+    "DP-114",
+    "DP-115",
+    "DP-116"
+   ]
   }
  ]
 }

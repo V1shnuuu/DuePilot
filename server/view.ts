@@ -21,7 +21,7 @@ function say(reason:string){
 }
 
 /** Everything the review list, strip and totals show comes from this one coherent read. */
-export function collections(t:string){
+export function collections(t:string,filter:{q?:string,day?:string,sort?:string}={}){
  const w=workspace(t),now=w.clock,today=civil(now),end=addDays(today,6)
  const open=many(`SELECT l.t,l.ref,l.buyer,l.name,l.alias,l.consent,l.issue,l.due,l.face,l.remaining,l.pending,l.signal,l.status,l.batch,l.void,
  json_extract(f.facts,'$.n') n,json_extract(f.facts,'$.late') late FROM ledger l LEFT JOIN forecast f USING(t,ref) WHERE l.t=? AND l.void=0 AND l.remaining>0`,t)
@@ -49,14 +49,22 @@ export function collections(t:string){
  const ready=rows.filter(r=>!r.held),onHold=rows.filter(r=>r.held).sort(byDate)
  const calendar=[...ready].sort(byDate)
  const recommended=[...ready].sort((a,b)=>a.group-b.group||(a.group===2?b.signal-a.signal:0)||byDate(a,b))
- const place=new Map(calendar.map((r,i)=>[r.ref,i+1])),rank=new Map(recommended.map((r,i)=>[r.ref,i+1]))
+ // Filter and rank before applying the response cap. The portfolio and strip
+ // always cover the entire workspace even when the reviewer narrows the list.
+ const term=filter.q?.trim().toLowerCase()??''
+ const matches=(r:typeof rows[number])=>(!filter.day||r.due===filter.day)&&(!term||(r.name+' '+r.ref).toLowerCase().includes(term))
+ const byCalendar=calendar.filter(matches),byModel=recommended.filter(matches),heldMatches=onHold.filter(matches)
+ const place=new Map(byCalendar.map((r,i)=>[r.ref,i+1])),rank=new Map(byModel.map((r,i)=>[r.ref,i+1]))
+ const selected=filter.sort==='outstanding'?[...byCalendar].sort((a,b)=>b.remaining-a.remaining):filter.sort==='due'?byCalendar:byModel
  const week=Array.from({length:7},(_,k)=>{
   const d=addDays(today,k),on=rows.filter(r=>r.due===d)
   return {date:d,label:dateLabel(d,true),total:total(on),held:total(on.filter(r=>r.held)),high:total(on.filter(r=>r.high&&!r.held)),count:on.length}
  })
  const inWeek=rows.filter(r=>r.due>=today&&r.due<=end),late=rows.filter(r=>r.due<today)
- const settled=many(`SELECT a.ref,l.name,a.amount,a.receipt,a.at,l.remaining,l.due FROM allocation a JOIN ledger l USING(t,ref) WHERE a.t=? AND a.origin='simulator' AND a.seen>=? ORDER BY a.rowid DESC LIMIT 5`,t,instant(today))
-  .map(a=>({ref:a.ref as string,name:a.name as string,amount:a.amount as number,receipt:a.receipt as string,remaining:a.remaining as number,due:a.due as string,time:clockLabel(a.at),
+ const settled=many(`SELECT a.ref,l.name,a.amount,a.receipt,a.at,l.remaining,l.due,
+  l.face-(SELECT sum(b.amount) FROM allocation b WHERE b.t=a.t AND b.ref=a.ref AND b.rowid<=a.rowid) afterReceipt
+  FROM allocation a JOIN ledger l USING(t,ref) WHERE a.t=? AND a.origin='simulator' AND a.seen>=? ORDER BY a.rowid DESC LIMIT 5`,t,instant(today))
+  .map(a=>({ref:a.ref as string,name:a.name as string,amount:a.amount as number,receipt:a.receipt as string,remaining:a.remaining as number,afterReceipt:a.afterReceipt as number,due:a.due as string,time:clockLabel(a.at),
    cancelled:one("SELECT count(*) n FROM job WHERE t=? AND ref=? AND state='cancelled' AND reason='Paid in sandbox' AND completed>=?",t,a.ref,a.at)!.n as number,
    importedAfter:!!one("SELECT 1 FROM audit WHERE t=? AND kind='Import complete' AND seq>(SELECT max(seq) FROM audit WHERE t=? AND ref=? AND kind='Test receipt' AND reason LIKE ?)",t,t,a.ref,a.receipt+' %')}))
  const all=one('SELECT count(*) n FROM invoice WHERE t=?',t)!.n as number
@@ -65,7 +73,8 @@ export function collections(t:string){
   week,weekTotal:total(inWeek),weekCount:inWeek.length,overdue:total(late),overdueCount:late.length,
   beyond:total(rows.filter(r=>r.due>end)),held:total(onHold),heldCount:onHold.length,reviewable:total(ready),reviewableCount:ready.length,
   ordering:(usable()?'model':model?'preview':'unavailable') as 'model'|'preview'|'unavailable',
-  candidates:recommended.slice(0,400).map(expose),onHold:onHold.slice(0,400).map(expose),settled}
+  matches:{count:byModel.length+heldMatches.length,total:total(byModel)+total(heldMatches),heldCount:heldMatches.length,held:total(heldMatches)},
+  candidates:selected.slice(0,400).map(expose),onHold:heldMatches.slice(0,400).map(expose),settled}
 }
 export type Collections=ReturnType<typeof collections>
 export type QueueRow=Collections['candidates'][number]
@@ -98,7 +107,8 @@ export function detail(t:string,ref:string,role:string){
  const slots=(Object.keys(slotNames) as Slot[]).map(key=>{
   const a=appointment(i.due,key,p,now),used=jobs.find(j=>j.slot===key&&['planned','leased','deferred','delivered'].includes(j.state))
   const g=guard({now:a.at,due:i.due,slot:key,policy:{...p,paused:0},remaining:i.remaining,changed:false,blockers:[],count,previous})
-  const problem=used?(used.state==='delivered'?'Already delivered':'Already scheduled'):a.expired?'No office day left before the due date':count+live.length>=3?'Three reminders is the limit':g.state!=='ready'?g.reasons[0]+'. Next possible '+clockLabel(g.next):live.some(j=>Math.abs(j.at-a.at)<gap)?'Within 48 hours of a scheduled reminder':null
+  const earlyTaken=offset[key]<0&&jobs.some(j=>offset[j.slot]<0&&['planned','leased','deferred','delivered'].includes(j.state))
+  const problem=used?(used.state==='delivered'?'Already delivered':'Already scheduled'):earlyTaken?'Another early reminder was scheduled or delivered':a.expired?'No office day left before the due date':count+live.length>=3?'Three reminders is the limit':g.state!=='ready'?g.reasons[0]+'. Next possible '+clockLabel(g.next):live.some(j=>Math.abs(j.at-a.at)<gap)?'Within 48 hours of a scheduled reminder':null
   return {key,name:slotNames[key],early:offset[key]<0,time:clockLabel(a.at),moved:a.at!==a.nominal?'Moved from '+clockLabel(a.nominal):null,problem}
  })
  const simulated=allocations.some(a=>a.origin==='simulator')

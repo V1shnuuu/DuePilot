@@ -1,6 +1,6 @@
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {test,expect,call,fits,panel,refs,rows,strip,total,type Page} from './kit'
-const shots='submission/images',index:string[][]=[]
+const shots=process.env.DUEPILOT_SHOTS??'submission/images',index:string[][]=[]
 mkdirSync(shots,{recursive:true})
 async function capture(page:Page,name:string,scene:string){
  await page.mouse.move(5,500);await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(250)

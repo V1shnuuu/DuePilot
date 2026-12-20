@@ -41,7 +41,7 @@ export default function Settings({policy,owner,templates,model,mode}:{policy:P,o
   </section>
   <section className={s.section} aria-labelledby="model"><h2 id="model" className="ruled">Ordering model</h2>
    {model?<><p>{model.enabled?'The model orders future invoices that have enough payment history. Everything else follows its due date.':'The model is not in use. Invoices follow their due dates.'}</p><details><summary>Model details</summary><div style={{paddingTop:8}}><p>Version {model.version}. Trained on synthetic invoices issued before {model.cutoff}.</p><p>Not calibrated, so DuePilot never shows a percentage chance of late payment.</p></div></details></>:<Note tone="pending">The model file is missing or damaged. Invoices follow their due dates, and balances and reminders still work.</Note>}
-   <p><Link href="/evidence">See the model evidence</Link></p>
+   <p><Link tabIndex={0} href="/evidence">See the model evidence</Link></p>
   </section>
   <section className={s.section} aria-labelledby="reset"><h2 id="reset" className="ruled">Sample workspace</h2>
    <p>Start again with the original invoices and clock. {mode==='empty'&&'This workspace began empty. '}Other visitors’ workspaces are not affected.</p>

@@ -8,6 +8,19 @@ import {message} from '../domain/policy'
 import {collections,customer,detail} from '../server/view'
 import * as command from '../server/commands'
 
+test('A legacy queue with both early slots can only deliver one',()=>{
+ const t=blank(ist('2026-12-14 10:30'))
+ bill(t,'ONE',10000)
+ approved(t,'ONE','early4',ist('2026-12-14 10:30'))
+ const later=approved(t,'ONE','early2',ist('2026-12-16 10:30'))
+ jobs.tick(t)
+ assert.equal(inbox(t),1)
+ tx(()=>command.advance(t,ist('2026-12-16 10:30'),'owner'))
+ jobs.tick(t)
+ assert.equal(job(t,later).state,'expired')
+ assert.equal(inbox(t),1)
+})
+
 const at=(t:string,s:string)=>run('UPDATE tenant SET clock=? WHERE t=?',ist(s),t)
 const sheet=(t:string)=>{const c=collections(t);return [c.total,c.weekTotal,c.week[4].total,c.overdue,c.beyond,c.held,c.reviewable,c.count,c.paid]}
 const schedule=(t:string,ref='DP-1042',slots:any[]=['early4','first'])=>tx(()=>jobs.approve(t,'owner',ref,jobs.preview(t,'owner',ref,slots).previewId))

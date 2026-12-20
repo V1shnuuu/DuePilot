@@ -27,7 +27,7 @@ export default function Activity({first,start}:{first:Page,start:{ref:string,kin
    {(ref||kind)&&<button type="button" className="btn quiet" onClick={()=>{setRef('');setKind('')}}>Clear activity filters</button>}
   </div>
   <Problem error={error}/>
-  {page.events.length?<ol className={s.events} aria-label="Events">{page.events.map(e=><li key={e.seq}><span className="num soft">{e.time}</span><span>{e.ref?<Link href={'/invoices/'+encodeURIComponent(e.ref)}>{e.ref}</Link>:<span className="soft">Workspace</span>}</span><span><b>{e.kind}</b>{e.reason}</span><span className="soft">{e.actor}</span></li>)}</ol>:<div className="empty"><p>No events match{ref.trim()&&' '+ref.trim().toUpperCase()}. Check the full invoice reference, or clear the filters.</p></div>}
+  {page.events.length?<ol className={s.events} aria-label="Events">{page.events.map(e=><li key={e.seq}><span className="num soft">{e.time}</span><span>{e.ref?<Link tabIndex={0} href={'/invoices/'+encodeURIComponent(e.ref)}>{e.ref}</Link>:<span className="soft">Workspace</span>}</span><span><b>{e.kind}</b>{e.reason}</span><span className="soft">{e.actor}</span></li>)}</ol>:<div className="empty"><p>No events match{ref.trim()&&' '+ref.trim().toUpperCase()}. Check the full invoice reference, or clear the filters.</p></div>}
   {page.next&&<p><button type="button" className="btn" aria-disabled={busy} onClick={()=>!busy&&more()}>{busy?'Loading…':'Show earlier events'}</button></p>}
  </div>
 }

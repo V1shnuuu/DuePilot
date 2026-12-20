@@ -113,3 +113,8 @@ def test_report_matches_artifact():
     assert report['artifact'] == hashlib.sha256((root / 'weights.json').read_bytes()).hexdigest()
     assert report['source'] == hashlib.sha256((Path(__file__).parent / 'train.py').read_bytes()).hexdigest()
     assert report['stress']['drift']['dayCI'][1] < 0, 'The losing scenario must stay in the report'
+    counts = report['test']['counts']
+    assert counts['unseenBuyersCovered'] <= counts['unseenInvoicesCovered'] <= counts['covered']
+    high, low = report['test']['errors']
+    assert high['y'] == 0 and high['place'] <= 5 < high['pool']
+    assert low['y'] == 1 and 5 < low['place'] <= low['pool']

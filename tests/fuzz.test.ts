@@ -19,6 +19,7 @@ async function invariants(c:C,note:string){
  const held=new Set(v.onHold.map((r:{ref:string})=>r.ref))
  ok(live.every(j=>j.remaining>0&&!held.has(j.ref)),'nothing is scheduled for a paid or held invoice')
  for(const ref of new Set(jobs.map(j=>j.ref)))ok(jobs.filter(j=>j.ref===ref&&(live.includes(j)||j.state==='delivered')).length<=3,'no invoice has more than three reminders, '+ref)
+ for(const ref of new Set(jobs.map(j=>j.ref)))ok(jobs.filter(j=>j.ref===ref&&j.slot.startsWith('early')&&(live.includes(j)||j.state==='delivered')).length<=1,'early slots are alternatives for '+ref)
  const sent=many('SELECT ref,buyer,at FROM delivery WHERE t=? ORDER BY buyer,at',t)
  ok(sent.every((d,i)=>!i||sent[i-1].buyer!==d.buyer||d.at-sent[i-1].at>=48*3600000),'a buyer hears at most once in 48 hours')
  ok(sent.every(d=>![0,6].includes(new Date(civil(d.at)).getUTCDay())),'nothing is delivered at a weekend')

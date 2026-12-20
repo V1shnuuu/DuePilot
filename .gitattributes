@@ -1,0 +1,7 @@
+# Model and training checksums cover exact bytes on every operating system.
+/artifacts/*.json text eol=lf
+/model/*.py text eol=lf
+/model/manifest.json text eol=lf
+/submission/*.md text eol=lf
+/submission/*.html text eol=lf
+/tests/*.md text eol=lf

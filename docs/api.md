@@ -2,7 +2,7 @@
 
 Written from the route table in `server/api.ts` by `npm run release:pack`. Every path starts with `/api/v1/`.
 
-Success returns `{"data": …}`. A problem returns `{"error": {"code", "message", "requestId", "fields"}}` with a matching status: 401 for an ended session, 403 for a missing right, 404 for a record that is not in this workspace, 409 when the record changed, 410 for a closed link, 422 for input to correct, 429 for too many requests, 503 when the model report is missing. No read changes anything. Amounts are whole paise.
+Success returns `{"data": …}`. A problem returns `{"error": {"code", "message", "reference", "fields", "retry"}}` with a matching status: 401 for an ended session, 403 for a missing right, 404 for a record that is not in this workspace, 409 when the record changed, 410 for a closed link, 422 for input to correct, 429 for too many requests, 503 when the model report is missing. Reads leave the ledger unchanged. Checkout sends the non-authorizing view identifier in X-Invoice-View so an older tab cannot switch invoices when its cookie changes. Amounts are whole paise.
 
 | Method | Path | Who | Purpose |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Success returns `{"data": …}`. A problem returns `{"error": {"code", "message"
 | POST | `demo/role` | staff | Sample only. View the workspace as the owner or the operator. |
 | GET | `health` | anyone | App and worker status. |
 | GET | `revision` | staff | A small change marker for open pages. |
-| GET | `collections` | staff | Totals, seven dates, held reasons and the ordered review list. |
+| GET | `collections` | staff | Portfolio totals and seven dates. Filter the first 400 results per list by q, day and sort before pagination. |
 | GET | `invoices` | staff | Search invoices. Filters: q, status, cursor. |
 | GET | `invoices/:id` | staff | One invoice with evidence, reminders and recent history. |
 | GET | `invoices/:id/assumptions` | staff | Compare with the buyer median in memory. Nothing is saved. |

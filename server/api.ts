@@ -5,7 +5,7 @@ import {BUYER,STAFF,enter,limit,need,secret,staff,type Staff} from './session'
 import * as view from './view'
 import * as command from './commands'
 import {approve,addHold,contact,preview,stop} from './jobs'
-import {buyerView,exchange,payer,reconcile,replay,resolveException,sign,simulate,startIntent} from './payments'
+import {buyerView,exchange,payer,reconcile,replay,resolveException,sign,simulate,startIntent,viewId} from './payments'
 import {commitCsv,previewCsv,readCsv} from './import'
 import {report} from './book'
 
@@ -54,7 +54,10 @@ export const routes:Route[]=[
  }},
  {method:'GET',path:'health',who:'anyone',about:'App and worker status.',run:()=>({data:{app:'running',...view.health()}})},
  {method:'GET',path:'revision',who:'staff',about:'A small change marker for open pages.',run:c=>{const w=workspace(need(c.s).t);return {data:{rev:w.rev,clock:w.clock,...view.health()}}}},
- {method:'GET',path:'collections',who:'staff',about:'Totals, seven dates, held reasons and the ordered review list.',run:c=>({data:snap(()=>view.collections(need(c.s).t))})},
+ {method:'GET',path:'collections',who:'staff',about:'Portfolio totals and seven dates. Filter the first 400 results per list by q, day and sort before pagination.',run:c=>{
+  const {q,day,sort}=Object.fromEntries(c.url.searchParams)
+  return {data:snap(()=>view.collections(need(c.s).t,{q,day,sort}))}
+ }},
  {method:'GET',path:'invoices',who:'staff',about:'Search invoices. Filters: q, status, cursor.',run:c=>({data:snap(()=>view.invoices(need(c.s).t,query(c.url)))})},
  {method:'GET',path:'invoices/:id',who:'staff',about:'One invoice with evidence, reminders and recent history.',run:c=>({data:snap(()=>view.detail(need(c.s).t,c.id,need(c.s).role))})},
  {method:'GET',path:'invoices/:id/assumptions',who:'staff',about:'Compare with the buyer median in memory. Nothing is saved.',run:c=>({data:view.assumptions(need(c.s).t,c.id)})},
@@ -114,7 +117,7 @@ export const routes:Route[]=[
   return {data:act(c,'import',s=>commitCsv(s.t,s.actor,c.id,b.acceptedOnly),{requestKey:b.requestKey,body:[c.id,b.acceptedOnly]})}
  }},
  {method:'GET',path:'imports/:id/issues.csv',who:'staff',about:'Rows that need attention, safe to open in a spreadsheet.',run:c=>{
-  const s=need(c.s),d=found(one("SELECT data FROM draft WHERE t=? AND id=? AND actor=? AND op='csv'",s.t,c.id,s.actor))
+  const s=need(c.s),d=found(one("SELECT data FROM draft WHERE t=? AND id=? AND actor=? AND op='csv' AND expires>?",s.t,c.id,s.actor,Date.now()))
   const rows=(JSON.parse(d.data).view as Record<string,unknown>[]).filter(r=>r.status!=='insertable')
   return {text:csv([['record','line','invoice_ref','status','issue'],...rows.map(r=>[r.number,r.line,r.ref,r.status,r.error])]),file:'import-issues.csv'}
  }},
@@ -123,7 +126,7 @@ export const routes:Route[]=[
  {method:'POST',path:'inbox/:id/open',who:'staff',about:'Exchange a delivered action for a short buyer session.',run:c=>{
   const token=secret()
   act(c,'open',s=>{found(one('SELECT 1 FROM delivery WHERE t=? AND id=?',s.t,c.id));exchange(s.t,c.id,token)})
-  return {data:{url:'/pay'},cookies:[cookie(BUYER,token,1800)]}
+  return {data:{url:'/pay/'+viewId(c.id)},cookies:[cookie(BUYER,token,1800)]}
  }},
  {method:'GET',path:'activity',who:'staff',about:'Business events, newest first. Filters: ref, kind, cursor.',run:c=>({data:view.activity(need(c.s).t,query(c.url))})},
  {method:'POST',path:'receipts/:id/replay',who:'staff',about:'Deliver the same payment event again to show it is counted once.',run:c=>({data:act(c,'replay',s=>{
@@ -132,15 +135,15 @@ export const routes:Route[]=[
   return {...r,before,after:total()}
  })})},
  {method:'GET',path:'model/report',who:'staff',about:'The frozen synthetic evaluation.',run:()=>{requireThat(report,'The evaluation report is unavailable. Rebuild it with: npm run model',503,'unavailable');return {data:report}}},
- {method:'GET',path:'buyer/invoice',who:'buyer',about:'One bill for one buyer session.',run:c=>({data:snap(()=>buyerView(payer(bearer(c))))})},
+ {method:'GET',path:'buyer/invoice',who:'buyer',about:'One bill for one buyer session.',run:c=>({data:snap(()=>buyerView(payer(bearer(c),c.req.headers.get('X-Invoice-View'))))})},
  {method:'POST',path:'buyer/intents',who:'buyer',about:'Start or resume one test payment.',run:c=>{
-  const b=read(z.object({method:z.enum(['UPI','Hosted checkout']),amount:z.string().max(20).optional()}),c.body)
-  return {data:tx(()=>startIntent(payer(bearer(c)),b.method,b.amount))}
+  const b=read(z.object({method:z.enum(['UPI','Hosted checkout']),amount:z.string().max(20).optional()}).strict(),c.body)
+  return {data:tx(()=>startIntent(payer(bearer(c),c.req.headers.get('X-Invoice-View')),b.method,b.amount))}
  }},
  {method:'POST',path:'buyer/concerns',who:'buyer',about:'Report a payment, a promise or a problem, or stop reminders.',run:c=>{
   const b=read(z.object({kind:z.enum(['paid','promise','quantity','price','missing','stop']),until:z.string().optional()}),c.body)
   return {data:tx(()=>{
-   const p=payer(bearer(c))
+   const p=payer(bearer(c),c.req.headers.get('X-Invoice-View'))
    check(!p.receipt,'This bill already has a receipt.')
    if(b.kind!=='stop')return command.concern(p.t,p.ref,'buyer',b.kind,b.until)
    contact(p.t,found(one('SELECT buyer FROM invoice WHERE t=? AND ref=?',p.t,p.ref)).buyer,'buyer',false)
@@ -150,7 +153,8 @@ export const routes:Route[]=[
  {method:'POST',path:'simulator/intents/:id/outcomes',who:'buyer',about:'Ask the test provider for an outcome. The server builds and signs the event.',run:c=>{
   const b=read(z.object({outcome:z.enum(['confirmed','declined','pending'])}),c.body)
   return {data:tx(()=>{
-   const p=payer(bearer(c))
+   const p=payer(bearer(c),c.req.headers.get('X-Invoice-View'))
+   check(!p.receipt,'This bill already has a receipt.')
    found(one('SELECT 1 FROM intent WHERE t=? AND id=? AND grantId=?',p.t,c.id,p.grantId))
    const raw=Buffer.from(JSON.stringify(simulate(p.t,c.id,b.outcome)))
    return reconcile(raw,sign(raw))

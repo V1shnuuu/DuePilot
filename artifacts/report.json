@@ -1,6 +1,6 @@
 {
-  "artifact": "fbb1567497472dcd4ade6ea85c4a2262c7eab4e568dc2adc2983afb7ae3f3246",
-  "source": "41ef3384c8d9040559c184acf32b7a997cbc3009a7e0bd43889b1253d164a5b3",
+  "artifact": "ae3e515d6d944e4305a380db9cad62efea1ac6d3e063564697e1311e2f69b7fe",
+  "source": "3d47197d0971bc8ed06935c532aa81e16e51eb8c902ac0f1758310802ad41111",
   "version": "issue-v1",
   "config": {
     "version": "issue-v1",
@@ -67,7 +67,8 @@
     "gap": 142,
     "noOpportunity": 1755,
     "covered": 4189,
-    "unseenBuyersCovered": 0
+    "unseenBuyersCovered": 0,
+    "unseenInvoicesCovered": 0
   },
   "selection": {
     "issued": 2069,
@@ -78,7 +79,8 @@
     "gap": 40,
     "sparse": 57,
     "covered": 1560,
-    "unseenBuyersCovered": 0
+    "unseenBuyersCovered": 0,
+    "unseenInvoicesCovered": 0
   },
   "grid": [
     [
@@ -86,7 +88,7 @@
       0.01
     ],
     [
-      0.1730233418359323,
+      0.17302334183593227,
       0.1
     ],
     [
@@ -109,7 +111,8 @@
       "gap": 59,
       "immature": 387,
       "covered": 1589,
-      "unseenBuyersCovered": 0
+      "unseenBuyersCovered": 0,
+      "unseenInvoicesCovered": 0
     },
     "coveredPositive": 651,
     "numeric": {
@@ -408,7 +411,9 @@
         "calendar": 0,
         "history": 0.6901893287435455,
         "model": 0.8851096921877398,
-        "prevalence": 0.31841652323580033
+        "prevalence": 0.31841652323580033,
+        "place": 2,
+        "pool": 43
       },
       {
         "x": [
@@ -431,7 +436,9 @@
         "calendar": 0,
         "history": 0.0497525817555938,
         "model": 0.0802960759329297,
-        "prevalence": 0.31841652323580033
+        "prevalence": 0.31841652323580033,
+        "place": 33,
+        "pool": 33
       }
     ],
     "dayCI": [
@@ -523,7 +530,8 @@
       "noOpportunity": 1587,
       "gap": 85,
       "covered": 3703,
-      "unseenBuyersCovered": 50
+      "unseenBuyersCovered": 50,
+      "unseenInvoicesCovered": 367
     },
     "coveredPositive": 1263,
     "numeric": {
@@ -822,7 +830,9 @@
         "calendar": 0,
         "history": 0.9274911194931702,
         "model": 0.9183408760821872,
-        "prevalence": 0.31841652323580033
+        "prevalence": 0.31841652323580033,
+        "place": 1,
+        "pool": 40
       },
       {
         "x": [
@@ -845,7 +855,9 @@
         "calendar": 0,
         "history": 0.06480206540447504,
         "model": 0.07936807235459764,
-        "prevalence": 0.31841652323580033
+        "prevalence": 0.31841652323580033,
+        "place": 48,
+        "pool": 48
       }
     ],
     "dayCI": [
@@ -1002,7 +1014,8 @@
         "noOpportunity": 1539,
         "gap": 91,
         "covered": 3669,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 361
       },
       "coveredPositive": 1318,
       "numeric": {
@@ -1301,7 +1314,9 @@
           "calendar": 0,
           "history": 0.8689262544684232,
           "model": 0.9390778222049325,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 40
         },
         {
           "x": [
@@ -1309,22 +1324,24 @@
             0.0936519185987648,
             0,
             0.0,
-            0.6931471805599453,
-            14,
-            -0.9924813557181498,
+            0.0,
+            21,
+            -0.6604808845095482,
             0
           ],
           "y": 1,
           "review": "2026-02-16",
-          "amount": 2089716,
+          "amount": 2912549,
           "b": 323,
-          "ref": "S0323-015",
-          "due": "2026-02-20",
-          "issue": "2026-02-06",
+          "ref": "S0323-014",
+          "due": "2026-02-18",
+          "issue": "2026-01-28",
           "calendar": 0,
           "history": 0.0936519185987648,
-          "model": 0.08855924441167114,
-          "prevalence": 0.31841652323580033
+          "model": 0.09114971454202311,
+          "prevalence": 0.31841652323580033,
+          "place": 41,
+          "pool": 41
         }
       ],
       "dayCI": [
@@ -1479,7 +1496,8 @@
         "noOpportunity": 1588,
         "gap": 87,
         "covered": 3657,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 379
       },
       "coveredPositive": 1207,
       "numeric": {
@@ -1778,7 +1796,9 @@
           "calendar": 0,
           "history": 0.810671256454389,
           "model": 0.9263097535957548,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 42
         },
         {
           "x": [
@@ -1801,7 +1821,9 @@
           "calendar": 0,
           "history": 0.0468259592993824,
           "model": 0.07468213693661543,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 33,
+          "pool": 33
         }
       ],
       "dayCI": [
@@ -1958,7 +1980,8 @@
         "first": 48,
         "gap": 12,
         "covered": 405,
-        "unseenBuyersCovered": 32
+        "unseenBuyersCovered": 32,
+        "unseenInvoicesCovered": 40
       },
       "coveredPositive": 131,
       "numeric": {
@@ -2232,49 +2255,53 @@
       "errors": [
         {
           "x": [
-            1.3862943611198906,
-            0.5740103270223752,
+            1.6094379124341003,
+            0.621342512908778,
             1,
-            9,
+            6.0,
             0.0,
-            30,
-            0.43403432616550064,
+            7,
+            -0.28217764757845915,
             0
           ],
           "y": 0,
-          "review": "2026-04-22",
-          "amount": 4160078,
-          "b": 153,
-          "ref": "S0153-004",
-          "due": "2026-04-26",
-          "issue": "2026-03-27",
+          "review": "2026-02-23",
+          "amount": 2837974,
+          "b": 199,
+          "ref": "S0199-007",
+          "due": "2026-02-25",
+          "issue": "2026-02-18",
           "calendar": 0,
-          "history": 0.5740103270223752,
-          "model": 0.7997674883581652,
-          "prevalence": 0.31841652323580033
+          "history": 0.621342512908778,
+          "model": 0.7253988791457747,
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 8
         },
         {
           "x": [
-            2.0794415416798357,
-            0.13267355134825012,
-            0,
+            1.6094379124341003,
+            0.1768980684643335,
             0,
             0.0,
-            14,
-            -0.45422449677064175,
+            0.0,
+            7,
+            -0.6001559987359012,
             0
           ],
           "y": 1,
-          "review": "2026-03-03",
-          "amount": 2654182,
-          "b": 477,
-          "ref": "S0477-008",
-          "due": "2026-03-07",
-          "issue": "2026-02-21",
+          "review": "2026-04-06",
+          "amount": 4198786,
+          "b": 21,
+          "ref": "S0021-005",
+          "due": "2026-04-10",
+          "issue": "2026-04-03",
           "calendar": 0,
-          "history": 0.13267355134825012,
-          "model": 0.11341979741869448,
-          "prevalence": 0.31841652323580033
+          "history": 0.1768980684643335,
+          "model": 0.12407971744489651,
+          "prevalence": 0.31841652323580033,
+          "place": 7,
+          "pool": 7
         }
       ],
       "dayCI": [
@@ -2399,7 +2426,8 @@
         "noOpportunity": 3476,
         "gap": 110,
         "covered": 3689,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 381
       },
       "coveredPositive": 56,
       "numeric": {
@@ -2661,49 +2689,53 @@
       "errors": [
         {
           "x": [
-            2.70805020110221,
-            0.5574780324304738,
+            2.4849066497880004,
+            0.2870051635111876,
             0.6666666666666666,
-            2.5,
+            0,
             0.0,
-            21,
-            -0.4604430477020363,
+            14,
+            0.7296078305341286,
             0
           ],
           "y": 0,
-          "review": "2026-01-20",
-          "amount": 1236748,
-          "b": 56,
-          "ref": "S0056-015",
-          "due": "2026-01-24",
-          "issue": "2026-01-03",
+          "review": "2026-02-09",
+          "amount": 2309800,
+          "b": 199,
+          "ref": "S0199-013",
+          "due": "2026-02-13",
+          "issue": "2026-01-30",
           "calendar": 0,
-          "history": 0.5574780324304738,
-          "model": 0.5420313900106567,
-          "prevalence": 0.31841652323580033
+          "history": 0.2870051635111876,
+          "model": 0.3859277186918352,
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 7
         },
         {
           "x": [
-            3.332204510175204,
-            0.0497525817555938,
-            0,
+            3.367295829986474,
+            0.10885098836906065,
             0,
             0.0,
-            7,
-            -0.7766473392028822,
+            0.0,
+            21,
+            0.24362515456228295,
             0
           ],
           "y": 1,
-          "review": "2026-05-08",
-          "amount": 683892,
-          "b": 40,
-          "ref": "S0040-030",
-          "due": "2026-05-12",
-          "issue": "2026-05-05",
+          "review": "2026-03-09",
+          "amount": 6813710,
+          "b": 421,
+          "ref": "S0421-030",
+          "due": "2026-03-13",
+          "issue": "2026-02-20",
           "calendar": 0,
-          "history": 0.0497525817555938,
-          "model": 0.06957174270199531,
-          "prevalence": 0.31841652323580033
+          "history": 0.10885098836906065,
+          "model": 0.13336821508499005,
+          "prevalence": 0.31841652323580033,
+          "place": 6,
+          "pool": 8
         }
       ],
       "dayCI": [
@@ -2828,7 +2860,8 @@
         "gap": 1120,
         "noOpportunity": 1162,
         "covered": 2665,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 253
       },
       "coveredPositive": 896,
       "numeric": {
@@ -3127,7 +3160,9 @@
           "calendar": 0,
           "history": 0.8367438005992223,
           "model": 0.9023438132213671,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 14
         },
         {
           "x": [
@@ -3150,7 +3185,9 @@
           "calendar": 0,
           "history": 0.053069420539300055,
           "model": 0.09139033509883812,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 41,
+          "pool": 41
         }
       ],
       "dayCI": [
@@ -3307,7 +3344,8 @@
         "gap": 100,
         "immature": 277,
         "covered": 3420,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 346
       },
       "coveredPositive": 1201,
       "numeric": {
@@ -3606,7 +3644,9 @@
           "calendar": 0,
           "history": 0.8578091166509355,
           "model": 0.9131042949360225,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 2,
+          "pool": 22
         },
         {
           "x": [
@@ -3629,7 +3669,9 @@
           "calendar": 0,
           "history": 0.12343250553233341,
           "model": 0.08663599125342943,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 14,
+          "pool": 14
         }
       ],
       "dayCI": [
@@ -3787,7 +3829,8 @@
         "gap": 87,
         "immature": 26,
         "covered": 3725,
-        "unseenBuyersCovered": 50
+        "unseenBuyersCovered": 50,
+        "unseenInvoicesCovered": 379
       },
       "coveredPositive": 1210,
       "numeric": {
@@ -4086,7 +4129,9 @@
           "calendar": 0,
           "history": 0.8530694205393001,
           "model": 0.9216546727612505,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 1,
+          "pool": 58
         },
         {
           "x": [
@@ -4109,7 +4154,9 @@
           "calendar": 0,
           "history": 0.05634962209084786,
           "model": 0.07608761270609024,
-          "prevalence": 0.31841652323580033
+          "prevalence": 0.31841652323580033,
+          "place": 9,
+          "pool": 9
         }
       ],
       "dayCI": [

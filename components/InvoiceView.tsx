@@ -26,7 +26,7 @@ export default function InvoiceView({d,review=false,reload,compact=false}:{d:Det
  const base='invoices/'+encodeURIComponent(d.ref),last=[...d.allocations].reverse().find(a=>a.origin==='simulator')
  return <div className={s.view+(compact?' '+s.compact:'')}>
   <div className={s.summary}>
-   <p className={s.ref}>{d.ref}{!compact&&<> · <Link href={'/customers/'+d.buyer}>View customer</Link></>}</p>
+   <p className={s.ref}>{d.ref}{!compact&&<> · <Link tabIndex={0} href={'/customers/'+d.buyer}>View customer</Link></>}</p>
    <p className={s.big+' num'}>{money(open?d.remaining:d.state==='paid'&&last?last.amount:d.face)}</p>
    <State tone={tones[d.state]??'plain'}>{d.label}</State>
   </div>
@@ -47,8 +47,8 @@ export default function InvoiceView({d,review=false,reload,compact=false}:{d:Det
     <div><dt>Invoice total</dt><dd className="num">{money(d.face)}</dd></div>
     {d.applied>0&&<div><dt>Received</dt><dd className="num">{money(d.applied)}</dd></div>}
     <div><dt>Outstanding</dt><dd className="num"><b>{money(d.remaining)}</b></dd></div>
-    <div><dt>Due</dt><dd><span className="num">{longDate(d.due)}</span>{open&&<span className="small"> {d.dueText}</span>}</dd></div>
-    {compact&&<div><dt>Buyer</dt><dd><Link href={'/customers/'+d.buyer}>View customer</Link></dd></div>}
+    <div><dt>Due</dt><dd><span className="num">{longDate(d.due)}</span>{open&&<span className="small"> · {d.dueText}</span>}</dd></div>
+    {compact&&<div><dt>Buyer</dt><dd><Link tabIndex={0} href={'/customers/'+d.buyer}>View customer</Link></dd></div>}
    </dl>
   </section>
 
@@ -60,7 +60,7 @@ export default function InvoiceView({d,review=false,reload,compact=false}:{d:Det
    {planned.length>0&&<ul className={s.jobs}>{planned.map(j=><li key={j.id}><span className="num">{j.time}</span><span className="small">{j.slotName}{j.reason&&' · '+j.reason}</span></li>)}</ul>}
    {!planned.length&&d.jobs.some(j=>j.state==='review')&&<Note tone="pending">Needs review. {d.jobs.filter(j=>j.state==='review').at(-1)?.reason}.</Note>}
    <div className={s.actions}>
-    {!d.alias||!d.consent?<Link className="btn" href={'/customers/'+d.buyer}>{d.alias?'View contact choice':'Add a demo contact'}</Link>
+    {!d.alias||!d.consent?<Link tabIndex={0} className="btn" href={'/customers/'+d.buyer}>{d.alias?'View contact choice':'Add a demo contact'}</Link>
      :canReview&&<button type="button" className={'btn '+(planned.length?'':'primary')} aria-disabled={!online} onClick={()=>online&&setComposing(true)}>{planned.length?'Add another reminder':'Review reminder'}</button>}
     {planned.length>0&&<button type="button" className="btn" aria-disabled={!!busy||!online} onClick={()=>online&&post('cancel',base+'/cancel',{},'Upcoming reminders cancelled.')}>Cancel {planned.length===1?'reminder':'reminders'}</button>}
     {!d.holds.length&&<button type="button" className="btn" aria-disabled={!!busy||!online} onClick={()=>online&&post('pause',base+'/holds',{kind:'paused'},'Follow-up paused for '+d.ref+'. The balance stays open.')}>Pause follow-up</button>}
@@ -75,7 +75,7 @@ export default function InvoiceView({d,review=false,reload,compact=false}:{d:Det
   </section>}
 
   {!last&&<History d={d}/>}
-  {compact&&<p><Link href={'/invoices/'+encodeURIComponent(d.ref)}>Open full invoice page</Link></p>}
+  {compact&&<p><Link tabIndex={0} href={'/invoices/'+encodeURIComponent(d.ref)}>Open full invoice page</Link></p>}
   {composing&&<Composer d={d} onClose={()=>setComposing(false)} onSaved={done}/>}
  </div>
 }
@@ -115,7 +115,7 @@ function Evidence({d,compact}:{d:Detail,compact:boolean}){
   {enough&&!live&&<p>The estimate is not used for this invoice. It follows its due date. The payment history below is still accurate.</p>}
   {f.reasons.length>0&&<ol className={s.evidence}>{f.reasons.slice(0,3).map(r=><li key={r}>{r}</li>)}</ol>}
   {enough&&live&&!f.current&&<p className="small">This invoice is {d.due<d.today?'past its due date':'due today'}, so its place comes from the date, not the estimate.</p>}
-  <p className="small">Evidence as of {f.cutoff} · {f.version==='calendar'?'calendar rule':'Model version '+f.version}{!compact&&<> · <Link href="/evidence">Model evidence</Link></>}</p>
+  <p className="small">Evidence as of {f.cutoff} · {f.version==='calendar'?'calendar rule':'Model version '+f.version}{!compact&&<> · <Link tabIndex={0} href="/evidence">Model evidence</Link></>}</p>
   <div className={s.inline}>
    {f.n>0&&<button type="button" className="link" aria-expanded={records} onClick={()=>setRecords(!records)}>{records?'Return to estimate':f.n===1?'View one invoice':'View '+count(f.n)+' invoices'}</button>}
    {f.factors.length>0&&live&&(cmp?<button type="button" className="link" onClick={()=>{setCmp(null);title.current?.focus()}}>Reset comparison</button>:<button type="button" className="link" aria-disabled={!!busy} onClick={async()=>{const r=await act('cmp',()=>api('invoices/'+encodeURIComponent(d.ref)+'/assumptions'));if(r)setCmp(r)}}>{busy?'Comparing…':'Compare assumptions'}</button>)}
@@ -154,6 +154,6 @@ function History({d}:{d:Detail}){
  return <section className={s.block} aria-labelledby="history"><h3 id="history" className="ruled">History</h3>
   <ol className={s.timeline}>{events.map((e,i)=><li key={e.seq}><span className={s.mark+' num'} aria-hidden>{d.eventCount-i}</span><div><p><b>{e.kind}</b></p>{e.reason&&<p>{e.reason}</p>}<p className="small"><span className="num">{e.time}</span> · {e.actor}</p></div></li>)}</ol>
   <Problem error={error}/>
-  <div className={s.inline}>{next&&<button type="button" className="link" onClick={async()=>{const r=await act('more',()=>api<Activity>('activity?ref='+encodeURIComponent(d.ref)+'&limit=30&cursor='+encodeURIComponent(next)));if(r)setMore({events:[...(more?.events??[]),...r.events],next:r.next})}}>{busy?'Loading…':'Show earlier events'}</button>}<Link href={'/activity?ref='+encodeURIComponent(d.ref)}>View activity</Link></div>
+  <div className={s.inline}>{next&&<button type="button" className="link" onClick={async()=>{const r=await act('more',()=>api<Activity>('activity?ref='+encodeURIComponent(d.ref)+'&limit=30&cursor='+encodeURIComponent(next)));if(r)setMore({events:[...(more?.events??[]),...r.events],next:r.next})}}>{busy?'Loading…':'Show earlier events'}</button>}<Link tabIndex={0} href={'/activity?ref='+encodeURIComponent(d.ref)}>View activity</Link></div>
  </section>
 }

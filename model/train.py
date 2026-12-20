@@ -81,6 +81,7 @@ def rows(data,prior,lo,hi,observe,training=False):
         h.append(i)
     counts['covered']=len(result)
     counts['unseenBuyersCovered']=len({r['b'] for r in result if not r['b']%10})
+    counts['unseenInvoicesCovered']=sum(1 for r in result if not r['b']%10)
     return result,dict(counts)
 
 def numeric(y,s):
@@ -131,9 +132,16 @@ def report(rows,counts,model,transform,prior):
                     versus.append([sum(r['y'] for r in rank(g,'model')[:k])-sum(r['y'] for r in rank(g,'history')[:k]),k])
                     w=weeks[d.isocalendar()[:2]];w[0]+=diff;w[1]+=k
             budget[str(k)+('+' if constrained else '')]=dict(days=len(days),candidates=len(pop),positives=pos,stats=stats)
+    # Use the actual constrained review sets, including the one-per-buyer rule.
+    examples=[]
+    for candidates in groups.values():
+        if len(candidates)<=5:continue
+        for place,r in enumerate(rank(candidates.values(),'model'),1):
+            if (place<=5 and not r['y']) or (place>5 and r['y']):
+                examples.append(dict(r,place=place,pool=len(candidates)))
     errors=[]
     for target in [0,1]:
-        candidates=[r for r in rows if r['y']==target and r['review']]
+        candidates=[r for r in examples if r['y']==target]
         if candidates:errors.append(sorted(candidates,key=lambda r:((1 if target else -1)*r['model'],r['ref']))[0])
     return dict(counts=counts,coveredPositive=sum(y),numeric=nums,budget=budget,errors=errors,dayCI=interval(delta,42),historyCI=interval(versus,42),blockCI=interval(list(weeks.values()),43,True),buyerLossCI=interval(list(clusters.values()),44),buyers=len(clusters),daily={str(d):len(g) for d,g in groups.items()})
 def ties(r):return r['due'],-r['amount'],r['ref']
@@ -145,7 +153,7 @@ def main():
     a.add_argument('--out',default='artifacts')
     args=a.parse_args()
     dst=Path(args.out);dst.mkdir(exist_ok=True,parents=True)
-    def write(name,obj): (dst/(name+'.json')).write_text(json.dumps(obj,allow_nan=False,default=str,indent=2)+'\n')
+    def write(name,obj): (dst/(name+'.json')).write_text(json.dumps(obj,allow_nan=False,default=str,indent=2)+'\n',encoding='utf-8',newline='\n')
     def gen(seed,mode):return list(generate(seed,args.buyers,iso(args.start),iso(args.end),mode))
     data=gen(args.seed,'main')
     with gzip.GzipFile(filename=str(dst/'synthetic.jsonl.gz'),mode='wb',mtime=0) as f:
@@ -164,7 +172,7 @@ def main():
     warnings.simplefilter('error',ConvergenceWarning)
     models=[]
     for c in cfg['C']:
-        clf=LogisticRegression(C=c,solver='lbfgs',max_iter=1000,tol=1e-8).fit(transform(tr),[r['y'] for r in tr])
+        clf=LogisticRegression(alpha=1/c,solver='lbfgs',max_iter=1000,tol=1e-8).fit(transform(tr),[r['y'] for r in tr])
         loss=np.mean((clf.predict_proba(transform(va))[:,1]-[r['y'] for r in va])**2)
         models.append((float(loss),c,clf))
     _,c,fit=min(models)

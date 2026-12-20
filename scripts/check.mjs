@@ -25,7 +25,7 @@ else await Promise.all([
  run('lint',node,['node_modules/eslint/bin/eslint.js','app','components','domain','server','worker','scripts','tests','playwright.config.ts','--max-warnings=0']),
  run('unit',node,['--import','tsx','--test','--test-reporter=tap','--test-reporter-destination=output/unit.tap','--test-reporter=dot','--test-reporter-destination=stdout','tests/*.test.ts']),
  existsSync(python)?run('model',python,['-m','pytest','-q','model/test_train.py','--junitxml=output/model.xml']):skip('model','Python environment missing. See README.'),
- run('install',node,[process.platform==='win32'?process.execPath.replace(/node\.exe$/i,'node_modules/npm/bin/npm-cli.js'):'/usr/bin/npm','ci','--dry-run','--ignore-scripts','--offline','--no-audit','--no-fund']),
+ run('install',process.env.npm_execpath?node:'npm',[...(process.env.npm_execpath?[process.env.npm_execpath]:[]),'ci','--dry-run','--ignore-scripts','--offline','--no-audit','--no-fund']),
  quick?skip('build','--quick'):run('build',node,['node_modules/next/dist/bin/next','build','--webpack']).then(b=>Promise.all([
   run('types',node,['node_modules/typescript/bin/tsc','--noEmit']),
   b.status==='passed'?run('browser',node,['node_modules/@playwright/test/cli.js','test'],{DUEPILOT_RESULTS:'output/browser.json'}):skip('browser','The build failed.'),
@@ -42,9 +42,16 @@ if(existsSync('output/model.xml'))for(const m of readFileSync('output/model.xml'
 if(existsSync('output/browser.json')){const walk=s=>{for(const x of s.specs??[])add('browser',x.title,x.tests.every(t=>t.status==='skipped')?'skipped':x.ok?'passed':'failed');for(const x of s.suites??[])walk(x)};for(const s of JSON.parse(readFileSync('output/browser.json','utf8')).suites??[])walk(s)}
 
 const step=n=>results.find(r=>r.name===n)?.status
-const pack=existsSync('output/pack.json')?JSON.parse(readFileSync('output/pack.json','utf8')):{},fresh=existsSync('output/fresh.json')?JSON.parse(readFileSync('output/fresh.json','utf8')):{}
+const buildId=last?.build??(step('build')==='passed'?readFileSync('.next/BUILD_ID','utf8').trim():null)
+const proof=name=>{
+ const path='output/'+name+'.json'
+ if(!buildId||!existsSync(path))return {}
+ const data=JSON.parse(readFileSync(path,'utf8'))
+ return data.build===buildId?data:{}
+}
+const pack=proof('pack'),fresh=proof('fresh')
 const extra={
- 'DP-005':[step('install'),'npm ci dry run against the lockfile, plus the build'],
+ 'DP-005':[step('install')==='passed'?step('build'):step('install'),'npm ci dry run against the lockfile, plus the build'],
  'DP-110':[pack.claims??'not run','scripts/pack.mjs compares every figure in the PDFs with the frozen report'],
  'DP-111':[pack.claims??'not run','scripts/pack.mjs scans for cash-cycle claims'],
  'DP-112':[fresh.status??'not run',fresh.note??'node scripts/fresh.mjs installs and runs a clean copy'],
@@ -65,7 +72,7 @@ const judge=x=>{
 }
 const group=list=>{const items=list.map(judge),n=s=>items.filter(i=>i.status===s).length;return {passed:n('passed'),failed:n('failed'),skipped:n('skipped'),notRun:n('not run'),items}}
 const sum=s=>{const l=cases.filter(c=>!s||c.suite===s),n=x=>l.filter(c=>c.status===x).length;return {passed:n('passed'),failed:n('failed'),skipped:n('skipped')}}
-const report={finished:last?.finished??new Date().toISOString(),node:process.version,platform:process.platform,build:last?.build??(existsSync('.next/BUILD_ID')?readFileSync('.next/BUILD_ID','utf8'):null),model:createHash('sha256').update(readFileSync('artifacts/weights.json')).digest('hex'),
+const report={finished:last?.finished??new Date().toISOString(),node:process.version,platform:process.platform,build:buildId,model:createHash('sha256').update(readFileSync('artifacts/weights.json')).digest('hex'),
  steps:results,tests:{all:sum(),unit:sum('unit'),model:sum('model'),browser:sum('browser')},acceptance:group(catalogue),variations:group(variations),benchmarks:group(fixtures)}
 writeFileSync('output/verify.json',JSON.stringify(report,null,1))
 const cell=s=>s.replaceAll('|','\\|'),line=(n,g)=>`| ${n} | ${g.passed} | ${g.failed} | ${g.skipped} | ${g.notRun??0} |`
@@ -100,4 +107,4 @@ if(!quick)writeFileSync('submission/test-results.md',md)
 console.log(`\nTests      ${report.tests.all.passed} passed, ${report.tests.all.failed} failed, ${report.tests.all.skipped} skipped`)
 for(const [n,g] of [['Acceptance',report.acceptance],['Variations',report.variations],['Benchmarks',report.benchmarks]])console.log(n.padEnd(11)+`${g.passed} passed, ${g.failed} failed, ${g.skipped} skipped, ${g.notRun} not run`+(g.notRun?' ('+g.items.filter(i=>i.status==='not run').map(i=>i.id).slice(0,12).join(', ')+')':''))
 console.log('Report: '+(quick?'output/verify.json':'submission/test-results.md'))
-process.exitCode=results.some(r=>r.status==='failed')||report.tests.all.failed?1:0
+process.exitCode=results.some(r=>r.status==='failed'||(!quick&&r.status!=='passed'))||report.tests.all.failed||report.tests.all.skipped||(!quick&&['unit','model','browser'].some(s=>!report.tests[s].passed))?1:0

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import {test,expect,call,buyer,delivered,fits,refs,rows,sample,schedule,strip,total,type Page} from './kit'
+import {test,expect,call,buyer,delivered,fits,panel,refs,rows,sample,schedule,strip,total,type Page} from './kit'
 const lost='No reply yet'
 const file=(page:Page,name:string,text:string)=>page.getByLabel('CSV file').setInputFiles({name,mimeType:'text/csv',buffer:Buffer.from(text)})
 const head='invoice_ref,customer_ref,customer_name,issue_date,due_date,currency,amount\n'
@@ -32,14 +32,14 @@ test('A25.4 A25.7 DP-103 · activity filters keep the newest choice and can be c
  await page.evaluate(()=>{document.documentElement.style.fontSize='200%'});await fits(page);await page.getByRole('button',{name:'Clear activity filters'}).click();await expect(page.getByText('Delivered to sandbox inbox')).toBeVisible();expect((await call(page,'collections')).total).toBe(9920000)
 })
 test('A26 A26.4 A26.6 A26.7 · stopping reminders beats an older approval and a stale tab',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});await sample(page);await schedule(page);await page.goto('/customers/ashwood');await page.evaluate(()=>{document.documentElement.style.fontSize='200%'})
+ await page.emulateMedia({reducedMotion:'reduce'});await call(page,'demo/sessions',{mode:'sample'});await schedule(page);await page.goto('/customers/ashwood');await page.evaluate(()=>{document.documentElement.style.fontSize='200%'})
  await page.route('**/revision',r=>r.abort());await call(page,'customers/ashwood/contact',{consent:true,rev:(await call(page,'customers/ashwood')).rev})
  await page.getByRole('button',{name:'Stop reminders'}).click();await expect(page.getByText('Contact permission changed in another tab.')).toBeVisible();await page.getByRole('button',{name:'Reload permissions'}).click();await expect(page.getByRole('alert').filter({hasText:'another tab'})).toHaveCount(0);await page.waitForTimeout(500)
  await page.getByRole('button',{name:'Stop reminders'}).click();await expect(page.getByText('Opted out. No reminders')).toBeVisible();await fits(page)
  await call(page,'demo/advance',{minutes:30});await call(page,'demo/process',{});expect((await call(page,'inbox')).items).toHaveLength(0)
 })
 test('DP-035 DP-076 A27 · rules save once, unknown wording is refused, model details are honest',async({page})=>{
- await sample(page,'/settings');await page.getByLabel('Usual time').fill('11:15');await page.getByRole('button',{name:'Save reminder hours'}).click();await expect(page.getByText('Reminder hours saved.').first()).toBeVisible();await page.reload();await expect(page.getByLabel('Usual time')).toHaveValue('11:15')
+ await sample(page,'/settings');await page.getByLabel('Usual time').fill('11:15');await page.getByRole('button',{name:'Save reminder hours'}).click();await expect(page.getByText('Reminder hours saved.').first()).toBeVisible();await expect(page.getByRole('button',{name:'Save reminder hours'})).toBeDisabled();await page.reload();await expect(page.getByLabel('Usual time')).toHaveValue('11:15')
  await page.getByRole('button',{name:'Pause all reminders'}).click();await expect(page.getByText('All reminders are paused',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Allow reminders again'}).click()
  await page.getByText('Try different wording').click();await page.getByLabel('Draft wording').fill('Hi {risk}');await page.getByRole('button',{name:'Check wording'}).click();await expect(page.getByText(/Unknown variable: risk/)).toBeVisible()
  await page.getByText('Model details').click();await expect(page.getByText('Not calibrated, so DuePilot never shows a percentage chance of late payment.')).toBeVisible()
@@ -66,12 +66,21 @@ test('Offline · the last view stays, with its time, and recovers by itself',asy
 test('DP-103 · a missing record and another tab’s record look the same',async({page})=>{await sample(page,'/invoices/NOPE-1');await expect(page.getByRole('heading',{name:'That record is not here'})).toBeVisible()})
 
 for(const width of [320,390,700,701,1040,1041,1200,1201,1440])test('DP-063 DP-068 · no page needs sideways scrolling at '+width,async({page})=>{
- test.setTimeout(60_000);await page.setViewportSize({width,height:900});await sample(page);await delivered(page)
- for(const p of ['/collections?compare=1','/collections?invoice=DP-1042','/invoices','/invoices/DP-1044','/customers','/customers/ashwood','/inbox','/activity','/evidence','/settings','/imports','/specimens']){await page.goto(p);await page.waitForTimeout(150);await fits(page)}
+ test.setTimeout(60_000);await page.setViewportSize({width,height:900});await call(page,'demo/sessions',{mode:'sample'});await delivered(page)
+ for(const p of ['/collections?compare=1','/collections?invoice=DP-1042','/invoices','/invoices/DP-1044','/customers','/customers/ashwood','/inbox','/activity','/evidence','/settings','/imports','/specimens']){
+  await page.goto(p)
+  if(p.includes('invoice=DP-1042')){
+   if(width<1041)await expect(page).toHaveURL(/\/invoices\/DP-1042$/)
+   else await expect(panel(page)).toBeVisible()
+   await expect(page.getByRole('heading',{name:'Ashwood Bearings'})).toBeVisible()
+  }
+  await page.evaluate(()=>document.fonts.ready)
+  await fits(page)
+ }
  const pay=await buyer(page,(await call(page,'inbox')).items[0].id);await pay.setViewportSize({width,height:900});await fits(pay)
 })
 test('A01.7 A02.7 A17.7 A18.7 DP-068 · 200 percent text keeps every figure and action readable',async({page})=>{
- test.setTimeout(60_000);await sample(page);await schedule(page)
+ test.setTimeout(60_000);await call(page,'demo/sessions',{mode:'sample'});await schedule(page)
  for(const [w,size] of [[1440,'200%'],[720,'100%'],[640,'200%']] as const){
   await page.setViewportSize({width:w,height:960})
   for(const p of ['/collections?day=2026-12-16','/invoices/DP-1044','/invoices/DP-1042','/imports','/customers/reed','/settings']){await page.goto(p);await page.evaluate(s=>{document.documentElement.style.fontSize=s},size);await page.waitForTimeout(100);await fits(page)}
@@ -80,20 +89,21 @@ test('A01.7 A02.7 A17.7 A18.7 DP-068 · 200 percent text keeps every figure and 
 })
 test('Accessibility scan · no detectable violations on any page or open dialog',async({page})=>{
  test.setTimeout(60_000);await sample(page);const id=await delivered(page)
- const scan=async(p:Page,where:string)=>{const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']).analyze();expect.soft(r.violations.map(v=>where+': '+v.id+' '+v.nodes.slice(0,3).map(n=>n.target.join(' ')).join(' | '))).toEqual([])}
+ const scan=async(p:Page,where:string)=>{const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']).analyze();expect.soft(r.violations.map(v=>where+': '+v.id+' '+v.nodes.slice(0,3).map(n=>n.target.join(' ')+' '+n.failureSummary).join(' | '))).toEqual([])}
  for(const p of ['/collections?compare=1','/collections?invoice=DP-1042','/invoices','/invoices/DP-1044','/customers','/customers/ashwood','/inbox','/activity','/evidence','/settings','/imports','/specimens']){await page.goto(p);await page.waitForTimeout(250);await scan(page,p)}
- await page.goto('/collections');await page.locator('summary').filter({hasText:'On hold'}).click();await scan(page,'held list');await page.getByRole('link',{name:'Review reminder, Reed Steel DP-1046'}).click();await expect(page.getByRole('button',{name:/^Approve/})).toBeVisible();await scan(page,'composer')
+ await page.goto('/collections');await page.locator('summary').filter({hasText:'On hold'}).click();await scan(page,'held list');await page.getByRole('link',{name:'Review reminder, Reed Steel DP-1046'}).click();await expect(page.getByRole('button',{name:/^Approve/})).toBeVisible();await page.getByRole('button',{name:/^Approve/}).evaluate(async e=>{await Promise.all(e.getAnimations({subtree:true}).map(a=>a.finished))});await scan(page,'composer')
  const pay=await buyer(page,id);await scan(pay,'pay');await pay.getByRole('button',{name:'Already paid'}).click();await scan(pay,'pay concern');await pay.getByRole('button',{name:'Start test payment'}).click();await expect(pay.getByText('Payment reference')).toBeVisible();await scan(pay,'pending');await pay.getByRole('button',{name:'Simulate successful test payment'}).click();await expect(pay.getByText('TEST RECEIPT',{exact:true})).toBeVisible();await scan(pay,'receipt')
  await page.context().clearCookies();await page.goto('/');await scan(page,'start')
 })
 test('Keyboard only · open, review, approve, deliver and pay without a pointer',async({page,context})=>{
  test.setTimeout(60_000)
- const tabTo=async(p:Page,name:RegExp,max=70)=>{for(let i=0;i<max;i++){await p.keyboard.press('Tab');const t=await p.evaluate(()=>{const e=document.activeElement as HTMLElement;return e===document.body?'':(e.getAttribute('aria-label')??'')+' '+(e.textContent??'').trim()});if(name.test(t)){const ring=await p.evaluate(()=>{const c=getComputedStyle(document.activeElement!);return c.outlineStyle+c.outlineWidth});expect(ring).toBe('solid2px');return}}throw new Error('Could not reach '+name)}
+ const tabTo=async(p:Page,name:RegExp,max=70,reverse=false)=>{for(let i=0;i<max;i++){await p.keyboard.press((reverse?'Shift+':'')+'Tab');const t=await p.evaluate(()=>{const e=document.activeElement as HTMLElement;return e===document.body?'':(e.getAttribute('aria-label')??'')+' '+(e.textContent??'').trim()});if(name.test(t)){const ring=await p.evaluate(()=>{const c=getComputedStyle(document.activeElement!);return c.outlineStyle+c.outlineWidth});expect(ring).toBe('solid2px');return}}throw new Error('Could not reach '+name)}
  await page.goto('/');await tabTo(page,/Open sample business/);await page.keyboard.press('Enter');await expect(total(page)).toHaveText('₹1,42,000')
  await tabTo(page,/^\s*Skip to content/,3);await page.keyboard.press('Enter');await tabTo(page,/Review reminder, Ashwood/);await page.keyboard.press('Enter');await expect(page.getByRole('button',{name:'Approve 2 reminders'})).toBeVisible()
  await tabTo(page,/Approve 2 reminders/);await page.keyboard.press('Enter');await expect(page.getByRole('dialog').getByText(/^Reminders scheduled for/)).toBeFocused();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0)
- await page.locator('body').press('Home');await tabTo(page,/Advance 30 min/,90);await page.keyboard.press('Enter');await expect.poll(async()=>(await call(page,'inbox')).items.length).toBe(1)
+ await tabTo(page,/Advance 30 min/,90,true);await page.keyboard.press('Enter');await expect.poll(async()=>(await call(page,'inbox')).items.length).toBe(1)
  await page.goto('/inbox');await tabTo(page,/Review test invoice/);const [pay]=await Promise.all([context.waitForEvent('page'),page.keyboard.press('Enter')]);await expect(pay.getByRole('button',{name:'Start test payment'})).toBeVisible();await tabTo(pay,/Start test payment/);await pay.keyboard.press('Enter');await expect(pay.getByText('Payment reference')).toBeVisible()
+ await expect(pay.getByRole('heading',{name:'Test UPI request'})).toBeFocused()
  await tabTo(pay,/Simulate successful/);await pay.keyboard.press('Enter');await expect(pay.getByRole('heading',{name:'Paid in sandbox'})).toBeFocused();expect((await call(page,'collections')).total).toBe(9920000)
 })
 test('Menu · at intermediate widths the menu opens, closes with Escape and returns focus',async({page})=>{

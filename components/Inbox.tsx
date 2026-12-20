@@ -21,14 +21,14 @@ export default function Inbox({data}:{data:Data}){
  const soon=data.waiting.filter(w=>['planned','leased','deferred'].includes(w.state)),stopped=data.waiting.filter(w=>!['planned','leased','deferred'].includes(w.state))
  return <div className={s.page}>
   <header className={s.head}><h1>Sandbox inbox</h1><p className="soft">What buyers would receive. Messages are only written here, never sent.</p></header>
-  <Problem error={error}>{error&&<Link href="/invoices">Review invoice status</Link>}</Problem>
-  {url&&<p role="status">Your browser blocked the new tab. <a href={url} target="_blank" rel="noreferrer">Open the buyer page</a></p>}
+  <Problem error={error}>{error&&<Link tabIndex={0} href="/invoices">Review invoice status</Link>}</Problem>
+  {url&&<p role="status">Your browser blocked the new tab. <a tabIndex={0} href={url} target="_blank" rel="noreferrer">Open the buyer page</a></p>}
   <div className={s.columns}>
    <section aria-labelledby="delivered"><div className={'ruled between'}><h2 id="delivered">Delivered</h2><span className="small">{plural(data.count,'message')}{data.count>data.items.length&&', latest '+data.items.length+' shown'}</span></div>
-    {!data.items.length&&<div className="empty"><p>No messages yet. Approve a reminder in Collections, then move the sandbox clock to its time.</p><Link className="btn" href="/collections">Go to Collections</Link></div>}
+    {!data.items.length&&<div className="empty"><p>No messages yet. Approve a reminder in Collections, then move the sandbox clock to its time.</p><Link tabIndex={0} className="btn" href="/collections">Go to Collections</Link></div>}
     <ul>{data.items.map(m=><li key={m.id} className={s.message}>
      <div className="between"><h3>{m.name}</h3><span className="small num">{m.time}</span></div>
-     <p className="small">To {m.to} · <Link href={'/invoices/'+m.ref}>{m.ref}</Link></p>
+     <p className="small">To {m.to} · <Link tabIndex={0} href={'/invoices/'+m.ref}>{m.ref}</Link></p>
      <p className={s.letter}>{m.body}</p>
      <div className="row">{m.link==='active'?<button type="button" className="btn primary" aria-disabled={!!busy} onClick={()=>open(m.id,m.name)} aria-label={'Review test invoice, '+m.ref}>{busy===m.id?'Opening…':'Review test invoice'}</button>:null}
       {m.paid?<State tone="ok">Paid in sandbox</State>:<span className="small">{links[m.link]}</span>}</div>
@@ -36,9 +36,9 @@ export default function Inbox({data}:{data:Data}){
     </li>)}</ul>
    </section>
    <section aria-labelledby="upcoming"><h2 id="upcoming" className="ruled">Upcoming</h2>
-    {!soon.length?<p className={s.quiet}>No reminders are scheduled.</p>:<ul className={s.lines}>{soon.map((w,i)=><li key={i}><Link href={'/invoices/'+w.ref}>{w.name}</Link><span className="num">{w.time}</span><span className="small">{w.ref} · {w.slotName} · {states[w.state]}{w.reason&&'. '+w.reason}</span></li>)}</ul>}
+    {!soon.length?<p className={s.quiet}>No reminders are scheduled.</p>:<ul className={s.lines}>{soon.map((w,i)=><li key={i}><Link tabIndex={0} href={'/invoices/'+w.ref}>{w.name}</Link><span className="num">{w.time}</span><span className="small">{w.ref} · {w.slotName} · {states[w.state]}{w.reason&&'. '+w.reason}</span></li>)}</ul>}
     {soon.length>0&&<button type="button" className="btn" aria-disabled={!!busy} onClick={process}>{busy==='process'?'Checking…':'Process due reminders'}</button>}
-    {stopped.length>0&&<><h2 className="ruled" style={{marginTop:20}}>Stopped</h2><ul className={s.lines}>{stopped.map((w,i)=><li key={i}><Link href={'/invoices/'+w.ref}>{w.name}</Link><span>{states[w.state]}</span><span className="small">{w.ref} · {w.reason}</span></li>)}</ul></>}
+    {stopped.length>0&&<><h2 className="ruled" style={{marginTop:20}}>Stopped</h2><ul className={s.lines}>{stopped.map((w,i)=><li key={i}><Link tabIndex={0} href={'/invoices/'+w.ref}>{w.name}</Link><span>{states[w.state]}</span><span className="small">{w.ref} · {w.reason}</span></li>)}</ul></>}
    </section>
   </div>
  </div>

@@ -1,6 +1,6 @@
 # Image index
 
-Captured by `tests/browser/journey.spec.ts` from the running app with the Harborline sample. Chromium emulation, not a physical phone. Build `icGx04GdVDezNbEKd3Wgw`.
+Captured by `tests/browser/journey.spec.ts` from the running app with the Harborline sample. Chromium emulation, not a physical phone. Build `8UhlG_iopOSLuHkzXSoE1`.
 
 | File | Viewport | Sample clock | Scene |
 |---|---|---|---|

@@ -89,6 +89,12 @@ test('DP-051 DP-109 · a damaged or missing artifact disables ranking without a 
   assert.equal(schema.safeParse(bad).success,false);writeFileSync(join(dir,'weights.json'),JSON.stringify(bad));cpSync('artifacts/report.json',join(dir,'report.json'))
   assert.deepEqual(book.loadModel(dir),{model:null,report:null})
  }
+ cpSync('artifacts/weights.json',join(dir,'weights.json'))
+ const report=JSON.parse(readFileSync('artifacts/report.json','utf8'))
+ for(const bad of [{...report,stress:{}},{...report,policy:{...report.policy,dayCI:[-.05,.12]}},{...report,test:{...report.test,numeric:null}}]){
+  writeFileSync(join(dir,'report.json'),JSON.stringify(bad))
+  assert.deepEqual(book.loadModel(dir),{model:null,report:null})
+ }
  writeFileSync(join(dir,'weights.json'),'{broken');assert.equal(book.loadModel(dir).model,null);rmSync(dir,{recursive:true})
  const none=score('LLL',{},null);assert.equal(none.status,'Model unavailable');assert.equal(none.signal,null)
 })

@@ -20,34 +20,38 @@ export function exchange(t:string,id:string,secret:string){
  grant(t,id)
  run('INSERT INTO payer VALUES(?,?,?,?,NULL)',hash(secret),t,id,Date.now()+1800000)
 }
-export function payer(secret:string){
+// Public selector, never an access credential. A replaced browser cookie must
+// not cause an already open checkout tab to read or change a different bill.
+export const viewId=(grantId:string)=>hash('bill:'+grantId).slice(0,24)
+export function payer(secret:string,expectedView?:string|null){
  const s=one('SELECT p.*,a.ref FROM payer p JOIN access a ON a.t=p.t AND a.id=p.grantId JOIN tenant w ON w.t=p.t WHERE p.token=? AND w.closed=0 AND p.expires>?',hash(secret),Date.now())
- requireThat(s,inactive,410,'expired')
+ requireThat(s&&(expectedView==null||expectedView===viewId(s.grantId)),inactive,410,'expired')
  if(!s.receipt)grant(s.t,s.grantId)
  return s
 }
 export function buyerView(s:Row){
  const {t,ref,grantId}=s
  const i=invoice(t,ref),now=workspace(t).clock
- const basic={merchant:'Harborline Industrial Supplies',ref,due:i.due}
+ const basic={merchant:'Harborline Industrial Supplies',ref,due:i.due,view:viewId(grantId)}
  if(s.receipt){
  const a=found(one('SELECT amount,receipt,at FROM allocation WHERE t=? AND receipt=? AND ref=?',t,s.receipt,ref))
  const r=found(one("SELECT reason FROM audit WHERE t=? AND ref=? AND kind='Test receipt' AND reason LIKE ?",t,ref,s.receipt+' %'))
  return {...basic,receipt:a,remaining:Number(r.reason.split(' ')[1])}
  }
  const attempt=one("SELECT id,method,state,amount FROM intent WHERE t=? AND grantId=? ORDER BY rowid DESC LIMIT 1",t,grantId)
- return {...basic,remaining:i.remaining,attempt,stopped:!i.consent,blocked:questions(t,ref).length>0,report:holds(t,ref,now).map(h=>({kind:h.kind,until:h.untilDate,id:h.id.slice(0,8)})),pending:!!i.pending,now}
+ const reports=holds(t,ref,now).filter(h=>['Payment reported','Promise','Quantity dispute','Price dispute','Delivery dispute'].includes(h.kind))
+ return {...basic,remaining:i.remaining,attempt,stopped:!i.consent,blocked:questions(t,ref).length>0,report:reports.map(h=>({kind:h.kind,until:h.untilDate,id:h.id.slice(0,8)})),pending:!!i.pending,now}
 }
 export function startIntent(s:Row,method:string,value?:string){
  const {t,ref,grantId}=s,now=workspace(t).clock
  check(!s.receipt)
  const g=grant(t,grantId)
  check(!questions(t,ref).length&&!invoice(t,ref).void,'This bill is under review. No payment started.')
- const amount=value?paise(value):g.amount
+ const amount=value===undefined?g.amount:paise(value)
  check(amount<=g.amount,'Enter an amount no higher than the balance.')
  expireIntents(t)
  const old=one("SELECT * FROM intent WHERE t=? AND ref=? AND state='pending'",t,ref)
- if(old){check(old.grantId===grantId&&old.amount===amount,'A payment is pending. Check status first.');return {id:old.id}}
+ if(old){check(old.grantId===grantId&&old.amount===amount&&old.method===method,'A payment is pending. Check status first.');return {id:old.id}}
  const id=uid()
  run("INSERT INTO intent VALUES(?,?,?,?,?,?,?,'pending',?,?,NULL)",t,id,ref,grantId,uid(),method,amount,now,now+1800000)
  log(t,ref,'buyer','Payment pending',method+' · '+id.slice(0,8))
@@ -107,9 +111,13 @@ export function reconcile(bytes:Buffer,signature:string){
  if(prev.result==='applied')log(t,prev.ref,'simulator','Repeat event ignored',alloc?.receipt+' was already recorded. No balance changed.')
  return {status:prev.result,repeated:true,receipt:prev.result==='applied'?alloc?.receipt:undefined}
  }
+ // A conflicting payload must not replace the original notification. Identify
+ // each distinct conflict by its digest, even after manual reconciliation.
+ const conflictId=prev?'conflict-'+digest:null
+ if(conflictId&&one('SELECT 1 FROM exception WHERE t=? AND id=?',t,conflictId))return {status:'review',repeated:true}
  const exception=(reason:string)=>{
  const ref=p?.ref??null
- run('INSERT INTO exception(t,id,ref,event,reason,at) VALUES(?,?,?,?,?,?)',t,uid(),ref,e.id,reason,now)
+ run('INSERT INTO exception(t,id,ref,event,reason,at) VALUES(?,?,?,?,?,?)',t,conflictId??uid(),ref,e.id,reason,now)
  if(ref){log(t,ref,'simulator','Payment exception',reason);addHold(t,ref,'simulator','Payment exception')}
  if(p&&p.state!=='confirmed')run("UPDATE intent SET state='exception' WHERE t=? AND id=?",t,p.id)
  return 'review'

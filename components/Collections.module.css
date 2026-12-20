@@ -57,7 +57,7 @@
 
 @container queue (max-width:53.75em){
  .headrow,.row{grid-template-columns:minmax(0,1fr) 6.75rem 6.25rem 9.75rem;gap:2px 16px}
- .headrow span:nth-child(4){display:none}
+ .headrow span:nth-child(4){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .why{grid-area:2/1/3/4;padding-left:28px;font-size:.875rem;display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}
  .action{grid-area:1/4/3/5}
 }
@@ -65,9 +65,19 @@
 @media (max-width:1040px){.band{grid-template-columns:minmax(0,1fr)}.figure{display:grid;grid-template-columns:auto 1fr;column-gap:48px}.aside{grid-area:1/2/4/3;margin-top:4px}}
 @media (max-width:700px){
  .head .now{margin-left:0}
+ .band{row-gap:12px;padding-bottom:4px}
+ .queue{padding-top:10px}
+ .tools{column-gap:8px}
+ .tools .search{flex:1 1 11rem;min-width:0}
+ .tools .compare{flex:0 0 auto;padding-inline:8px}
+ .tools .sorts{order:3}
+ @media(max-width:370px){.tools .compare{flex:1 1 100%;order:4}}
+ .search input{padding-inline:30px 32px}
+ .search>svg{left:7px}
+ .search button{width:32px}
  .head>p:first-of-type{flex-basis:calc(100% - 110px);order:3}
  .figure{display:block}.aside{margin-top:8px}
- .tools{align-items:stretch}.search{max-width:none;flex-basis:100%}
+ .tools{align-items:stretch}.search{max-width:none}
  .sorts{margin:0;flex:1 1 100%}.sorts button{flex:1;padding-inline:6px;min-height:44px}.compare{min-height:44px;flex:1}
  .settled{grid-template-columns:20px minmax(0,1fr)}.settledActions{grid-column:2}
  .settledActions a,.settledActions button{min-height:44px;display:inline-flex;align-items:center}

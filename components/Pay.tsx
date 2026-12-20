@@ -5,22 +5,28 @@ import {api,ApiError,longDate,Note,Problem,State,useAction,useReady} from './ui'
 import {clockLabel,dateLabel,money} from './words'
 import s from './Pay.module.css'
 
-type Bill={merchant:string,ref:string,due:string,remaining:number,receipt?:{amount:number,receipt:string,at:number},attempt?:{id:string,method:string,state:string,amount:number},stopped?:boolean,blocked?:boolean,report?:{kind:string,until:string|null,id:string}[],now?:number}
+type Bill={view:string,pending?:boolean,merchant:string,ref:string,due:string,remaining:number,receipt?:{amount:number,receipt:string,at:number},attempt?:{id:string,method:string,state:string,amount:number},stopped?:boolean,blocked?:boolean,report?:{kind:string,until:string|null,id:string}[],now?:number}
 type Method='UPI'|'Hosted checkout'
 const rupees=(text:string)=>/^\d{1,10}(\.\d{1,2})?$/.test(text.trim())?Math.round(Number(text.trim())*100):NaN
 const today=(now:number)=>new Date(now+19800000).toISOString().slice(0,10)
 
-export function Inactive(){return <Frame><section className="stack"><h1>Payment link closed</h1><p>This payment link is no longer active. Ask the business for an updated link.</p><p className="small">This can happen when the balance changed, the link expired, or the sample was reset. No payment was started.</p></section></Frame>}
+export function Inactive(){return <Frame><section className="stack"><h1>Payment link closed</h1><p>This payment link is no longer active. Ask the business for an updated link.</p><p className="small">This can happen when the balance changed, the link expired, another invoice opened in this browser, or the sample was reset.</p></section></Frame>}
 function Frame({children}:{children:React.ReactNode}){return <div className={s.page}><header className={s.banner}>Demo only. No real money moves.</header><main className={s.body}>{children}</main></div>}
 
 export default function Pay({first}:{first:Bill}){
  const [bill,setBill]=useState(first),[gone,setGone]=useState(false),[method,setMethod]=useState<Method>(first.attempt?.method==='Hosted checkout'?'Hosted checkout':'UPI'),[part,setPart]=useState(false),[amount,setAmount]=useState(''),[fieldError,setFieldError]=useState(''),[slowId,setSlow]=useState(''),[said,setSaid]=useState('')
  const {busy,error,setError,act}=useAction(),ready=useReady(),head=useRef<HTMLHeadingElement>(null),input=useRef<HTMLInputElement>(null)
  const attempt=bill.attempt?.state==='pending'?bill.attempt:null
+ const reading=useRef(0)
  const load=useCallback(async()=>{
-  try{const b=await api<Bill>('buyer/invoice');setBill(b);return b}
+  const id=++reading.current
+  try{
+   const b=await api<Bill>('buyer/invoice',undefined,undefined,first.view)
+   if(id===reading.current)setBill(b)
+   return b
+  }
   catch(e){if(e instanceof ApiError&&e.status===410){setGone(true);return}throw e}
- },[])
+ },[first.view])
  const waiting=attempt?.id,paid=!!bill.receipt
  useEffect(()=>{if(waiting||paid)head.current?.focus()},[waiting,paid])
  // Three spaced reads, then the buyer decides when to look again.
@@ -36,14 +42,14 @@ export default function Pay({first}:{first:Bill}){
  async function start(e:React.FormEvent){
   e.preventDefault();setFieldError('');setSaid('')
   if(part){const n=rupees(amount);if(!(n>0)||n>bill.remaining){setFieldError(n>bill.remaining?'Enter '+money(bill.remaining)+' or less.':'Enter an amount like 18000 or 1250.35.');input.current?.focus();return}}
-  await act('start',async()=>{await api('buyer/intents',{method,...(part?{amount:amount.trim()}:{})});await load()})
+  await act('start',async()=>{await api('buyer/intents',{method,...(part?{amount:amount.trim()}:{})},undefined,bill.view);await load()})
  }
  async function outcome(kind:'confirmed'|'declined'){
-  const r=await act(kind,async()=>{const x=await api<{status:string}>('simulator/intents/'+attempt!.id+'/outcomes',{outcome:kind});await load();return x})
+  const r=await act(kind,async()=>{const x=await api<{status:string}>('simulator/intents/'+attempt!.id+'/outcomes',{outcome:kind},undefined,bill.view);await load();return x})
   if(r?.status==='declined')setSaid('Test payment declined. No balance changed.')
   if(r?.status==='review')setSaid('The business needs to check this test payment. The balance has not changed.')
  }
- const check=()=>act('check',async()=>{const b=await load();if(b&&!b.receipt)setSaid(b.attempt?.state==='pending'?'Still waiting for test payment confirmation.':'Latest status loaded.')})
+ const check=()=>act('check',async()=>{const b=await load();if(b&&!b.receipt)setSaid(b.pending?'Still waiting for test payment confirmation.':'Latest status loaded.')})
  return <Frame>
   <header className={s.bill}>
    <p className={s.merchant}>{bill.merchant}</p>
@@ -64,6 +70,11 @@ export default function Pay({first}:{first:Bill}){
    </div>
    <p className="small">These buttons stand in for your bank or UPI app. Nothing is marked paid until the test provider confirms it.</p>
    <Problem error={error}>{error?.code==='offline'&&<button type="button" className="link" onClick={()=>{setError(null);check()}}>Check receipt</button>}</Problem>
+  </section>
+  :bill.pending?<section className={s.attempt}>
+   <h2>Payment already pending</h2><p>Another link for this invoice has a payment in progress. Check its status before starting again.</p>
+   <button type="button" className="btn" aria-disabled={!!busy} onClick={check}>Check payment status</button>
+   <Problem error={error}/>
   </section>
   :<form className={s.form} onSubmit={start} noValidate>
    {bill.attempt?.state==='declined'&&!said&&<Note tone="pending">The last test payment was declined. No balance changed. You can try again.</Note>}
@@ -91,7 +102,7 @@ function Concerns({bill,reload}:{bill:Bill,reload:()=>Promise<unknown>}){
  useEffect(()=>{if(done)told.current?.focus()},[done])
  function toggle(next:typeof open,e:React.MouseEvent<HTMLElement>){from.current=e.currentTarget;setError(null);setDone('');setOpen(open===next?'':next)}
  async function send(body:{kind:string,until?:string},say:(id?:string)=>string){
-  const r=await act('send',async()=>{const x=await api<{id?:string}>('buyer/concerns',body);await reload();return x})
+  const r=await act('send',async()=>{const x=await api<{id?:string}>('buyer/concerns',body,undefined,bill.view);await reload();return x})
   if(r){setOpen('');setDone(say(r.id))}
  }
  const back=()=>{setOpen('');from.current?.focus()}
