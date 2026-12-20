@@ -195,3 +195,15 @@ test('Spreadsheet habits: blank trailing rows are skipped, Tamil references load
  const c=await staffed('empty'),p=await c.upload(file(row('சீ-1'),',,,,,,,',' , ,,,,,,'))
  assert.deepEqual(status(p.data),['insertable']);const s=await c.upload(file(row('A1')).replaceAll(',',';'));assert.equal(s.status,422);assert.match(s.error.message,/semicolons/)
 })
+
+test('a body over the limit is refused even when no length is declared',async()=>{
+ const stream=new ReadableStream({start(q){q.enqueue(new TextEncoder().encode('{"mode":"sample","pad":"'+'x'.repeat(30000)+'"}'));q.close()}})
+ const res=await handle(new Request('http://localhost/api/v1/demo/sessions',{method:'POST',body:stream,duplex:'half'} as RequestInit))
+ assert.equal(res.status,413)
+ assert.equal(res.headers.get('connection'),'close','the unread body must not stay on a reused connection')
+})
+test('session cookies are marked Secure behind https and not on local http',async()=>{
+ const open=async(headers:Record<string,string>)=>(await handle(new Request('http://localhost/api/v1/demo/sessions',{method:'POST',body:'{}',headers}))).headers.getSetCookie()[0]
+ assert.match(await open({'x-forwarded-proto':'https','x-forwarded-for':'secure-case'}),/; Secure$/)
+ assert.doesNotMatch(await open({'x-forwarded-for':'plain-case'}),/Secure/)
+})

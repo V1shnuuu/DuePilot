@@ -46,7 +46,13 @@ small,.small{font-size:.8125rem;line-height:1.125rem;color:var(--ink-muted)}
 .btn svg{flex:none}
 .link{border:0;background:none;padding:0;color:var(--action);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;text-align:left}
 .link:hover{text-decoration-thickness:2px}
-@media (pointer:coarse){.btn{min-height:44px}.link{min-height:44px}}
+@media (pointer:coarse){.btn{min-height:44px}.link{min-height:44px}
+ summary{min-height:44px;padding-block:10px}
+ input[type=range]{min-height:44px}
+ /* Widen the tap area of standalone links without moving anything. Links inside a sentence are left alone. */
+ main a:not(.btn):not(p a),header a:not(.btn){position:relative}
+ main a:not(.btn):not(p a)::after,header a:not(.btn)::after{content:'';position:absolute;inset:-12px -6px}
+}
 
 .field{display:grid;gap:4px}
 .field>span,.label{font-weight:600;font-size:.9375rem}

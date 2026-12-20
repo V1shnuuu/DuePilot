@@ -10,6 +10,7 @@ export async function api<T=any>(path:string,body?:unknown,signal?:AbortSignal,v
  try{res=await fetch('/api/v1/'+path,{method:body===undefined?'GET':'POST',signal,headers:{...(view?{'X-Invoice-View':view}:{}),...(body===undefined||body instanceof FormData?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:body instanceof FormData?body:JSON.stringify(body)})}
  catch(e){if((e as Error).name==='AbortError')throw e;throw new ApiError('offline','No reply yet, so this may or may not have been saved. Check the latest state before trying again.',0)}
  const json=await res.json().catch(()=>null)
+ if(res.ok&&!json)throw new ApiError('offline','The reply was cut off, so this may or may not have been saved. Check the latest state before trying again.',0)
  if(!res.ok)throw new ApiError(json?.error?.code??'failed',json?.error?.message??'Something went wrong. Try again.',res.status,json?.error?.reference)
  return json.data
 }

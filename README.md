@@ -80,6 +80,10 @@ None of this shows that a real business would be paid sooner.
 | `docs/` | Architecture, API and deployment |
 | `submission/` | Concept, slides, scripts and evidence |
 
+## Back up and restore
+
+All records are in the `.data` folder. Stop the app, then copy that folder. To restore, stop the app, put the copy back in its place and start again.
+
 ## Limits
 
 - Not hosted, and not connected to any bank, UPI, email or messaging service.

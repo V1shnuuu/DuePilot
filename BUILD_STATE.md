@@ -45,3 +45,17 @@ claim, deliver and prepare open their own tx(). Everything else is wrapped once 
 
 ## Left for the owner
 Portal submission, roster, college IDs, hosting, video upload, a physical phone test, a screen reader test, Tamil review, interviews, commit and push.
+
+## Audit pass, 20 December 2026 IST
+- 397 tests, 117 acceptance cases (DP-113 and DP-119 unrun), Firefox and WebKit 76 each. These replace the older counts above.
+- Fixed: page reload closing the approval dialog (merged refreshes in `components/Shell.tsx`; Next.js mechanism not confirmed), body size limit, Secure cookie, touch targets, Reports menu entry, new start page.
+- Open: hosting and video link for Round 2 (4 January 2027), real phone and screen reader checks, old sample workspaces are never deleted.
+
+## 20 Dec, customer click-through
+
+- Fixed: oversized uploads could reset the connection (server/api.ts drains the body, then 413 with Connection: close).
+- Fixed: a menu link clicked while offline ended on the browser error page (components/Shell.tsx).
+- `npm run verify`: 398 passed, 0 failed.
+- Not rerun after these fixes: verify:fresh, load, record, release:pack, Firefox and WebKit. Submission video and PDFs predate them.
+- Uncommitted.
+- Later on 20 Dec: stale-approval message and duplicate announcements fixed; verify 398/398, Firefox and WebKit 77/77, verify:fresh, record, load and release:pack all passed (acceptance 117 passed, 2 not run). Supersedes the "Not rerun" line above.

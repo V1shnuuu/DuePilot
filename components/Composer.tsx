@@ -52,7 +52,7 @@ export default function Composer({d,onClose,onSaved}:{d:Detail,onClose:()=>void,
     <small>The message ends with “Review test invoice” and a way to stop reminders.</small>
    </section>)}
    {p&&<details open={ta} onToggle={e=>setTa(e.currentTarget.open)}><summary>Preview a Tamil draft</summary><div className={s.message} style={{marginTop:8}}><p lang="ta">{tamil.before_due.replace('{invoice}',d.ref).replace('{balance}',money(p.amount)).replace('{due}',tamil.months[Number(d.due.slice(5,7))-1]+' '+Number(d.due.slice(8)))}</p><small>Draft only. A Tamil speaker has not reviewed it, so it cannot be scheduled.</small></div></details>}
-   <Problem error={error}>{changed&&<button type="button" className="link" onClick={()=>{setError(null);setRound(round+1);onSaved()}}>Refresh preview</button>}</Problem>
+   <Problem error={error&&changed?{...error,message:'Nothing was scheduled, because this invoice changed while you were reviewing it. Reason: '+error.message.replace(/\.$/,'')+'.'}:error}>{changed&&<button type="button" className="link" onClick={()=>{setError(null);setRound(round+1);onSaved()}}>Refresh preview</button>}</Problem>
    <div className={s.foot}><button type="button" className="btn primary" aria-disabled={!p||!!busy||changed} onClick={()=>{if(p&&!changed)approve()}}>{busy?'Scheduling…':p?'Approve '+plural(p.proposals.length,'reminder'):problem||!slots.length?'Approve reminder':'Preparing preview…'}</button><button type="button" className="btn" onClick={onClose}>Not now</button></div>
   </div>
  </Dialog>

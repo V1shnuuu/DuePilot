@@ -1,6 +1,6 @@
 # DuePilot local release review
 
-20 December 2026 IST · Windows · Node 26.14.0 · Build `UlzChHZb092EQJIpUxXP4`
+20 December 2026 IST · Windows · Node 26.14.0 · The build identifier for the latest run is in the [image index](../submission/images/index.md)
 
 **Ready for team review.** Start with `npm.cmd run demo` from the installed project. Each visitor can open an independent fictional workspace. The [gate report](../submission/evidence.md) links the ten checks to evidence. The [acceptance report](../submission/test-results.md) identifies two outstanding cases. DP-113 needs a deployed environment and DP-119 needs an independent rehearsal by the team leader.
 
@@ -8,16 +8,25 @@
 
 | Run | Passed | Failed | Skipped | Not run |
 |---|---:|---:|---:|---:|
-| Core tests, including 296 Node, 17 model and 73 Chromium tests | 386 | 0 | 0 | 0 |
+| Core tests: Node, model and Chromium | 397 | 0 | 0 | 0 |
 | Acceptance cases | 117 | 0 | 0 | 2 |
 | Worked variations A–D | 259 | 0 | 0 | 0 |
 | Model benchmarks E | 10 | 0 | 0 | 0 |
-| Additional randomized runs, 70 steps per seed | 300 | 0 | 0 | 0 |
-| Chromium 161.0.8219.4 rerun | 73 | 0 | 0 | 0 |
-| Firefox 162.0.1 rerun | 73 | 0 | 0 | 0 |
-| WebKit 27.2 rerun | 73 | 0 | 0 | 0 |
+| Additional randomized runs, 70 steps per seed | 200 | 0 | 0 | 0 |
+| Firefox rerun | 76 | 0 | 0 | 0 |
+| WebKit rerun | 76 | 0 | 0 | 0 |
 
-These rows overlap. The case catalogue maps to tests and packaging checks. Each browser ran the same suite with no retries. The final browser runs used a production build, a separate worker and disposable SQLite databases. After the core run, the browser tests were tightened to wait for preview readiness, heading focus and saved settings before moving on. Earlier failures included skipped links on Windows WebKit and an API test crossing a minute boundary. Explicit keyboard tab stops and a controlled test clock resolved those issues.
+These rows overlap. The case catalogue maps to tests and packaging checks. Each browser ran the same suite with no retries, on a production build with a separate worker and disposable SQLite databases.
+
+A separate check scored 6,000 invoices from the synthetic set with both the training code and the app code. The largest difference was below 1e-12. Retraining from the recorded settings reproduced the frozen weights and reference scores exactly.
+
+## Later pass, 20 December
+
+- The approval dialog could close by itself. Several refresh requests close together made Next.js reload the page. Refreshes are now merged into one. Six recording runs in a row then completed with no reload. The exact rule inside Next.js has not been confirmed.
+- A request without a length header could pass the size limit. The server now counts the bytes it reads.
+- Session cookies are marked Secure behind https. A reply that arrives incomplete now says it may not have been saved.
+- Tap targets on touch screens, one table that the keyboard could not scroll, and a Reports entry in the menu.
+- The start page was redesigned.
 
 ## Defects reproduced and fixed
 

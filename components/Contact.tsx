@@ -4,10 +4,10 @@ import {useLive} from './Shell'
 import {api,Problem,State,useAction} from './ui'
 /** Buyers can stop reminders at any time. Only the owner can allow them again. */
 export default function Contact({c,owner}:{c:{buyer:string,name:string,alias:string|null,consent:boolean,rev:number},owner:boolean}){
- const {refresh,announce}=useLive(),{busy,error,setError,act}=useAction(),[alias,setAlias]=useState(''),[note,setNote]=useState('')
+ const {refresh}=useLive(),{busy,error,setError,act}=useAction(),[alias,setAlias]=useState(''),[note,setNote]=useState('')
  async function save(consent:boolean){
   const r=await act('save',()=>api('customers/'+encodeURIComponent(c.buyer)+'/contact',{consent,rev:c.rev,...(alias.trim()?{alias:alias.trim()}:{})}))
-  if(r){const say=consent?'Reminders allowed. Earlier approvals need a new review.':'Reminders stopped. Any scheduled reminders for this buyer need a new review.';setNote(say);announce(say);setAlias('');refresh()}
+  if(r){const say=consent?'Reminders allowed. Earlier approvals need a new review.':'Reminders stopped. Any scheduled reminders for this buyer need a new review.';setNote(say);setAlias('');refresh()}
  }
  return <section className="stack" aria-labelledby="contact"><h2 id="contact" className="ruled">Contact permission</h2>
   {!c.alias?<p>No sample contact yet.</p>:c.consent?<State tone="ok">Reminders allowed, to {c.alias}</State>:<State tone="pending">Opted out. No reminders</State>}

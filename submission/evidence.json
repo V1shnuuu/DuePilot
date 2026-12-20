@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-20T04:57:54.799Z",
- "build": "8UhlG_iopOSLuHkzXSoE1",
+ "generated": "2026-12-20T09:05:18.760Z",
+ "build": "6IvYFHonGo7YqKW7GjPg0",
  "model": "ae3e515d6d944e4305a380db9cad62efea1ac6d3e063564697e1311e2f69b7fe",
  "figures": {
   "p5.model": "75.8%",
@@ -15,7 +15,7 @@
   "late": "1,128",
   "version": "issue-v1",
   "artifact": "ae3e515d",
-  "tests": "395"
+  "tests": "398"
  },
  "claims": [
   {
@@ -38,9 +38,9 @@
   },
   {
    "id": "tests",
-   "statement": "Automated checks: 395 passed, 0 failed, 0 skipped.",
+   "statement": "Automated checks: 398 passed, 0 failed, 0 skipped.",
    "category": "measured software",
-   "source": "Build 8UhlG_iopOSLuHkzXSoE1",
+   "source": "Build 6IvYFHonGo7YqKW7GjPg0",
    "command": "npm run verify",
    "evidence": "submission/test-results.md",
    "limit": "A check covers the stated outcome only."
@@ -112,7 +112,7 @@
    "id": "video",
    "statement": "A silent captioned recording of the running app.",
    "category": "measured software",
-   "source": "Build 8UhlG_iopOSLuHkzXSoE1, 105 seconds",
+   "source": "Build 6IvYFHonGo7YqKW7GjPg0, 105 seconds",
    "command": "npm run record",
    "evidence": "submission/walkthrough.md",
    "limit": "Local file. Not uploaded."

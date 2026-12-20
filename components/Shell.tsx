@@ -2,12 +2,12 @@
 import Link from 'next/link'
 import {usePathname,useRouter} from 'next/navigation'
 import {createContext,useCallback,useContext,useEffect,useRef,useState} from 'react'
-import {ChartNoAxesColumn,FileText,History,Inbox,ListChecks,Menu,SlidersHorizontal,Users,X} from 'lucide-react'
+import {ChartNoAxesColumn,ChartPie,FileText,History,Inbox,ListChecks,Menu,SlidersHorizontal,Users,X} from 'lucide-react'
 import {api,Mark,Problem,State,useAction} from './ui'
 import {clockLabel} from '../domain/core'
 import s from './Shell.module.css'
 
-const places=[['/collections','Collections',ListChecks],['/invoices','Invoices',FileText],['/customers','Customers',Users],['/inbox','Inbox (internal)',Inbox],['/activity','Activity',History],['/evidence','Model evidence',ChartNoAxesColumn],['/settings','Settings',SlidersHorizontal]] as const
+const places=[['/collections','Collections',ListChecks],['/invoices','Invoices',FileText],['/customers','Customers',Users],['/reports','Reports',ChartPie],['/inbox','Inbox (internal)',Inbox],['/activity','Activity',History],['/evidence','Model evidence',ChartNoAxesColumn],['/settings','Settings',SlidersHorizontal]] as const
 type Live={announce:(m:string)=>void,refresh:()=>void,role:string,now:number,online:boolean}
 const Ctx=createContext<Live>({announce(){},refresh(){},role:'owner',now:0,online:true})
 export const useLive=()=>useContext(Ctx)
@@ -16,7 +16,9 @@ export default function Shell({children,role,now,rev,next}:{children:React.React
  const router=useRouter(),path=usePathname(),[menu,setMenu]=useState(false),[said,setSaid]=useState(''),[worker,setWorker]=useState<'running'|'stopped'|'unknown'>('unknown'),[online,setOnline]=useState(true),[ended,setEnded]=useState(false)
  const seen=useRef(rev),toggle=useRef<HTMLButtonElement>(null)
  useEffect(()=>{seen.current=rev},[rev])
- const refresh=useCallback(()=>router.refresh(),[router])
+ // Overlapping refreshes make Next.js reload the whole page, which closes any open dialog. Ask once for each burst.
+ const due=useRef<ReturnType<typeof setTimeout>>(undefined)
+ const refresh=useCallback(()=>{clearTimeout(due.current);due.current=setTimeout(()=>router.refresh(),150)},[router])
  const announce=useCallback((m:string)=>{setSaid('');setTimeout(()=>setSaid(m),60)},[])
  useEffect(()=>{
   let timer:ReturnType<typeof setTimeout>,alive=true
@@ -26,7 +28,7 @@ export default function Shell({children,role,now,rev,next}:{children:React.React
     const r=await api<{rev:number,worker:'running'|'stopped'}>('revision')
     if(!alive)return
     setOnline(true);setWorker(r.worker)
-    if(r.rev!==seen.current){seen.current=r.rev;router.refresh()}
+    if(r.rev!==seen.current){seen.current=r.rev;refresh()}
    }catch(e){if(!alive)return;const x=e as {code?:string};if(x.code==='session')setEnded(true);else if(x.code==='offline')setOnline(false)}
    if(alive)timer=setTimeout(look,2000)
   }
@@ -34,7 +36,16 @@ export default function Shell({children,role,now,rev,next}:{children:React.React
   const wake=()=>{look()},off=()=>setOnline(false)
   window.addEventListener('focus',wake);window.addEventListener('online',wake);window.addEventListener('offline',off)
   return ()=>{alive=false;clearTimeout(timer);window.removeEventListener('focus',wake);window.removeEventListener('online',wake);window.removeEventListener('offline',off)}
- },[router])
+ },[refresh])
+ // A page change without a connection ends on the browser's error page and loses the app, so stay put.
+ useEffect(()=>{
+  const stay=(e:MouseEvent)=>{
+   const a=(e.target as Element).closest?.('a[href^="/"]:not([download])')
+   if(a&&!navigator.onLine){e.preventDefault();announce('You are offline. That screen opens when the connection returns.')}
+  }
+  document.addEventListener('click',stay,true)
+  return ()=>document.removeEventListener('click',stay,true)
+ },[announce])
  return <Ctx.Provider value={{announce,refresh,role,now,online}}>
   {/* Explicit tab stops keep links in keyboard order on Windows WebKit. */}
   <a tabIndex={0} className="skip" href="#main">Skip to content</a>
@@ -49,7 +60,7 @@ export default function Shell({children,role,now,rev,next}:{children:React.React
     <Clock now={now} next={next} role={role} worker={worker}/>
    </div>
    <main id="main" tabIndex={-1} className={s.main}>
-    {!online&&<div className={s.strip} role="status">You are offline. Showing the last saved view from {clockLabel(now)}. Changes are paused until the connection returns.</div>}
+    {!online&&<div className={s.strip} role="status">You are offline. Showing the last saved view from {clockLabel(now)}. Changes are paused and other screens will not open until the connection returns.</div>}
     {ended&&<div className={s.strip} role="alert">This session has ended. <Link tabIndex={0} href="/">Open the sample business again</Link>. Saved records are unaffected.</div>}
     {worker==='stopped'&&online&&<div className={s.strip} role="status">The reminder worker is not responding. Due reminders will wait. All records are still readable.</div>}
     {children}

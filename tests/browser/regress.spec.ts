@@ -137,3 +137,8 @@ test('A tap before the page has finished loading still works, on the first scree
  const pay=await context.newPage();await pay.goto('/pay',{waitUntil:'commit'});await pay.getByRole('button',{name:'Start test payment'}).click()
  await expect(pay.getByText('Waiting for test payment confirmation')).toBeVisible();expect(new URL(pay.url()).search).toBe('')
 })
+test('offline, a menu link keeps the app on screen instead of the browser error page',async({page})=>{
+ await sample(page);await page.context().setOffline(true);await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Reports'}).click();await page.waitForTimeout(1000)
+ await expect(page).toHaveURL(/\/collections$/);await expect(page.getByText('You are offline. Showing')).toBeVisible()
+ await page.context().setOffline(false);await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Reports'}).click();await expect(page).toHaveURL(/\/reports$/)
+})

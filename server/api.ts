@@ -30,6 +30,20 @@ function act<T>(c:Ctx,op:string,apply:(s:Staff)=>T,{owner=false,requestKey='',bo
 const snap=<T>(f:()=>T)=>tx(f,false)
 const bearer=(c:Ctx)=>{requireThat(c.buyer,'This payment link is no longer active. Ask the business for an updated link.',410,'expired');return c.buyer}
 const query=(u:URL)=>{const o=Object.fromEntries(u.searchParams);return {q:o.q,ref:o.ref,kind:o.kind,status:o.status,cursor:o.cursor,limit:/^\d{1,3}$/.test(o.limit??'')?Number(o.limit):undefined}}
+/** Reads a body with a hard byte limit. The length header is optional and can be wrong, so count what arrives. */
+async function capped(req:Request,max:number,message:string){
+ const parts:Uint8Array[]=[],reader=req.body?.getReader();let size=0
+ while(reader){
+  const {done,value}=await reader.read()
+  if(done)break
+  size+=value.byteLength
+  if(size<=max){parts.push(value);continue}
+  // Read the rest and throw it away, so the sender gets the reply instead of a reset. Give up past 10 MB.
+  if(size>max+10_000_000){await reader.cancel();break}
+ }
+ if(size>max)throw new Problem(413,'too_large',message)
+ return Buffer.concat(parts)
+}
 const address=(r:Request)=>r.headers.get('x-forwarded-for')?.split(',')[0]??'local'
 
 export const routes:Route[]=[
@@ -167,7 +181,7 @@ const headers={'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Con
 
 export async function handle(req:Request):Promise<Response>{
  const reference=uid().slice(0,10),url=new URL(req.url),path=url.pathname.replace(/^\/api\/v1\//,'')
- const fail=(status:number,code:string,message:string,fields?:unknown)=>Response.json({error:{code,message,fields,reference,retry:status===503||status===429}},{status,headers:{...headers,...(status===503||status===429?{'Retry-After':'5'}:{})}})
+ const fail=(status:number,code:string,message:string,fields?:unknown)=>Response.json({error:{code,message,fields,reference,retry:status===503||status===429}},{status,headers:{...headers,...(status===503||status===429?{'Retry-After':'5'}:{}),...(status===413?{Connection:'close'}:{})}})
  try{
   config()
   const hit=compiled.map(({r,re})=>({r,m:re.exec(path)})).filter(x=>x.m),route=hit.find(x=>x.r.method===req.method)
@@ -179,20 +193,19 @@ export async function handle(req:Request):Promise<Response>{
   const s=route.r.who==='staff'||route.r.who==='owner'?need(staff(readCookie(req,STAFF)),route.r.who==='owner'):null
   let body:unknown=null
   if(req.method==='POST'){
-   const size=Number(req.headers.get('content-length')??0)
    if(path==='imports/preview'){
-    requireThat(size<=2100000,'File exceeds 2,000,000 bytes. Split it into smaller CSVs.',413,'too_large')
-    try{body=await req.formData()}catch{throw new Problem(400,'form','Choose a CSV file and try again.')}
+    const raw=await capped(req,2100000,'File exceeds 2,000,000 bytes. Split it into smaller CSVs.')
+    try{body=await new Response(raw,{headers:{'content-type':req.headers.get('content-type')??''}}).formData()}catch{throw new Problem(400,'form','Choose a CSV file and try again.')}
    }else{
-    requireThat(size<=20000,'That request is too large.',413,'too_large')
-    const raw=await req.text()
+    const raw=(await capped(req,20000,'That request is too large.')).toString('utf8')
     try{body=raw?JSON.parse(raw):null}catch{throw new Problem(400,'json','The request could not be read. Reload and try again.')}
    }
   }
   let id='';try{id=decodeURIComponent(route.m![1]??'')}catch{return fail(404,'unavailable','Nothing is available at this address.')}
   const out=await route.r.run({req,url,id,s,buyer:readCookie(req,BUYER),body})
   const h=new Headers(headers)
-  for(const c of out.cookies??[])h.append('Set-Cookie',c)
+  const secure=(req.headers.get('x-forwarded-proto')??url.protocol.slice(0,-1))==='https'?'; Secure':''
+  for(const c of out.cookies??[])h.append('Set-Cookie',c+secure)
   if(out.text!==undefined){
    h.set('Content-Type','text/csv; charset=utf-8');h.set('Content-Disposition','attachment; filename="'+out.file+'"')
    return new Response('\ufeff'+out.text,{headers:h})

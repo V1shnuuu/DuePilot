@@ -57,7 +57,7 @@ test('A28.4 · a reset whose reply is lost can be checked',async({page})=>{
 })
 test('DP-036 A09.8 · an ended session explains itself and shows no records',async({page,context})=>{
  await sample(page,'/imports');await context.clearCookies();await file(page,'one.csv',head+'K-9,B9,Once Only,2026-12-01,2026-12-19,INR,75\n');await page.getByRole('button',{name:'Match columns'}).click();await expect(page.getByText(/This session has ended/).first()).toBeVisible()
- await page.goto('/invoices/DP-1042');await expect(page.getByRole('button',{name:'Open sample business'})).toBeVisible();await expect(page.getByText('Ashwood')).toHaveCount(0)
+ await page.goto('/invoices/DP-1042');await expect(page.getByRole('button',{name:'Open sample business'})).toBeVisible();await expect(page.getByText('DP-1042')).toHaveCount(0)
 })
 test('Offline · the last view stays, with its time, and recovers by itself',async({page,context})=>{
  await sample(page);await context.setOffline(true);await expect(page.getByText('You are offline. Showing the last saved view from Mon 14 Dec · 10:00 IST.')).toBeVisible();expect((await refs(page)).length).toBe(4)

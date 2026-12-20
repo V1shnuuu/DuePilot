@@ -7,13 +7,13 @@ import s from './pages.module.css'
 type P={opens:string,closes:string,slot:string,paused:boolean,rev:number}
 type M={version:string,enabled:boolean,cutoff:string}|null
 export default function Settings({policy,owner,templates,model,mode}:{policy:P,owner:boolean,templates:{stage:string,text:string}[],model:M,mode:string}){
- const ready=useReady(),{refresh,announce}=useLive(),a=useAction(),w=useAction(),z=useAction()
+ const ready=useReady(),{refresh}=useLive(),a=useAction(),w=useAction(),z=useAction()
  const [p,setP]=useState(policy),[note,setNote]=useState(''),[text,setText]=useState('Hello {customer}, invoice {invoice} for {balance} is due on {due_date}.'),[checked,setChecked]=useState(''),[asking,setAsking]=useState<''|'sample'|'empty'>(''),reset=useRef(false)
  useFresh(policy.rev,()=>setP(policy))
  const dirty=p.opens!==policy.opens||p.closes!==policy.closes||p.slot!==policy.slot
  async function save(next:P){
   const r=await a.act('save',()=>api('policy',{opens:next.opens,closes:next.closes,slot:next.slot,paused:next.paused,rev:policy.rev}))
-  if(r){const say=next.paused!==policy.paused?(next.paused?'All reminders are paused.':'Reminders can run again. Each one still needs a fresh review.'):'Reminder hours saved. Scheduled reminders need a new review.';setNote(say);announce(say);refresh()}
+  if(r){const say=next.paused!==policy.paused?(next.paused?'All reminders are paused.':'Reminders can run again. Each one still needs a fresh review.'):'Reminder hours saved. Scheduled reminders need a new review.';setNote(say);refresh()}
  }
  async function start(){
   if(reset.current)return
