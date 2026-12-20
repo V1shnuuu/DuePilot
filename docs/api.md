@@ -28,6 +28,9 @@ Success returns `{"data": …}`. A problem returns `{"error": {"code", "message"
 | GET | `customers/:id` | staff | One buyer, open balances and past outcomes. |
 | POST | `customers/:id/contact` | staff | Stop reminders, or approve a sample contact. Approval is for the owner. |
 | POST | `policy` | owner | Save reminder hours or pause every reminder. |
+| GET | `sequence` | staff | Automatic follow-up settings and today's list. |
+| POST | `sequence/preview` | owner | What automatic follow-up would do now. Nothing is kept. |
+| POST | `sequence` | owner | Turn automatic follow-up on or off, or change it. |
 | POST | `templates/check` | staff | Check draft wording for unknown variables. Nothing is saved or sent. |
 | POST | `imports/preview` | staff | Multipart CSV preview. Nothing is saved to the ledger. |
 | POST | `imports/:id/commit` | staff | Save a preview in one step. Safe to retry with the same key. |

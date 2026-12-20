@@ -8,17 +8,21 @@
 
 | Run | Passed | Failed | Skipped | Not run |
 |---|---:|---:|---:|---:|
-| Core tests: Node, model and Chromium | 397 | 0 | 0 | 0 |
+| Core tests: 318 Node, 17 model and 79 Chromium | 414 | 0 | 0 | 0 |
 | Acceptance cases | 117 | 0 | 0 | 2 |
 | Worked variations A–D | 259 | 0 | 0 | 0 |
 | Model benchmarks E | 10 | 0 | 0 | 0 |
 | Additional randomized runs, 70 steps per seed | 200 | 0 | 0 | 0 |
-| Firefox rerun | 76 | 0 | 0 | 0 |
-| WebKit rerun | 76 | 0 | 0 | 0 |
+| Firefox rerun | 79 | 0 | 0 | 0 |
+| WebKit rerun | 79 | 0 | 0 | 0 |
 
 These rows overlap. The case catalogue maps to tests and packaging checks. Each browser ran the same suite with no retries, on a production build with a separate worker and disposable SQLite databases.
 
 A separate check scored 6,000 invoices from the synthetic set with both the training code and the app code. The largest difference was below 1e-12. Retraining from the recorded settings reproduced the frozen weights and reference scores exactly.
+
+## Receivables report
+
+The [report guide](receivables.md) covers the ten additions. The new tests cover reconciled balances, partial receipts, workspace isolation, overdue promises, selected downloads, print layout, empty states, and automated accessibility checks. The rendered report was inspected on desktop and at 320 px.
 
 ## Later pass, 20 December
 

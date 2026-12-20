@@ -32,7 +32,7 @@ export function nextAction(r:QueueRow):{label:string,hint:string,review:boolean}
  return {label:first?'Review first invoice':'Review reminder',hint:'No reminder set',review:!first}
 }
 
-export default function Collections({data,start}:{data:Data,start:Start}){
+export default function Collections({data,start,plan}:{data:Data,start:Start,plan?:React.ReactNode}){
  const router=useRouter(),{announce}=useLive()
  const [day,setDay]=useState(data.week.some(d=>d.date===start.day)?start.day:''),[q,setQ]=useState(start.q)
  const fallback:Sort=data.ordering==='model'?'recommended':'due'
@@ -118,6 +118,7 @@ export default function Collections({data,start}:{data:Data,start:Start}){
    </div>
    <Strip data={data} day={day} onDay={d=>{setDay(d);setShown(50)}} scale={scale} onRescale={()=>setScale(peak)}/>
   </div>
+  {plan}
 
   <div className={s.split+(open?' '+s.withPanel:'')}>
    <section className={s.queue} aria-labelledby="next-title">

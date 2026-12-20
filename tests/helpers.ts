@@ -4,6 +4,8 @@ import {join} from 'node:path'
 import {after} from 'node:test'
 const dir=mkdtempSync(join(tmpdir(),'duepilot-'))
 process.env.DUEPILOT_DB=join(dir,'test.sqlite')
+// Tests separate their visitors by address, as a host behind one proxy would.
+process.env.DUEPILOT_PROXY_HOPS='1'
 const db=await import('../server/db')
 const book=await import('../server/book')
 const jobs=await import('../server/jobs')

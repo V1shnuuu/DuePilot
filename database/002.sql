@@ -1,0 +1,4 @@
+ALTER TABLE job ADD COLUMN auto INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE sequence(t TEXT PRIMARY KEY REFERENCES tenant, enabled INTEGER NOT NULL, steps TEXT NOT NULL, ceiling INTEGER NOT NULL CHECK(ceiling>0), rev INTEGER NOT NULL, day TEXT, plan TEXT);
+CREATE INDEX job_invoice ON job(t,ref);
+PRAGMA user_version=2;

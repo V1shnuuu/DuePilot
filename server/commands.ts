@@ -3,6 +3,7 @@ import {policy,stop,addHold,tick} from './jobs'
 import {expireIntents} from './payments'
 import {createTenant} from './book'
 import {issue,type Staff} from './session'
+import {daily} from './sequence'
 import {civil,clockLabel,requireThat,validDate,addDays} from '../domain/core'
 import {message} from '../domain/policy'
 
@@ -14,6 +15,7 @@ export function advance(t:string,to:number,actor:string){
  run('UPDATE tenant SET clock=? WHERE t=?',to,t)
  expireIntents(t)
  log(t,null,actor,'Sample clock advanced',clockLabel(was)+' to '+clockLabel(to))
+ daily(t)
  return {from:was,to,due:one("SELECT count(*) n FROM job WHERE t=? AND state IN ('planned','deferred') AND at<=?",t,to)!.n}
 }
 export function reset(s:Staff,mode:'sample'|'empty'='sample'){

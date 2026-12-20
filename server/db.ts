@@ -16,14 +16,19 @@ export function open(target=file()){
  mkdirSync(dirname(path),{recursive:true})
  const conn=new DatabaseSync(path)
  conn.exec('PRAGMA busy_timeout=2500; PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;')
- if(conn.prepare('PRAGMA user_version').get()?.user_version===0){
+ const version=()=>conn.prepare('PRAGMA user_version').get()?.user_version as number
+ if(version()<2){
  conn.exec('BEGIN IMMEDIATE')
- try{if(conn.prepare('PRAGMA user_version').get()?.user_version===0){
+ // Read again inside the transaction: the app and the worker open the same file at the same time.
+ try{
+ if(version()===0){
  conn.exec(readFileSync(resolve('database/001.sql'),'utf8'))
  for(const table of ['audit','allocation','forecast','delivery'])for(const action of ['DELETE','UPDATE'])conn.exec('CREATE TRIGGER lock_'+table+'_'+action+' BEFORE '+action+' ON '+table+" BEGIN SELECT raise(ABORT,'immutable record'); END;")
- }conn.exec('COMMIT')}catch(e){conn.exec('ROLLBACK');throw e}
  }
- requireThat(conn.prepare('PRAGMA user_version').get()?.user_version===1,'Unsupported schema version.')
+ if(version()===1)conn.exec(readFileSync(resolve('database/002.sql'),'utf8'))
+ conn.exec('COMMIT')}catch(e){conn.exec('ROLLBACK');throw e}
+ }
+ requireThat(version()===2,'Unsupported schema version.')
  return conn
 }
 let db:DatabaseSync|undefined

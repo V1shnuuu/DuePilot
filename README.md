@@ -34,6 +34,10 @@ Use another port with `$env:PORT = '3100'`.
 
 `submission/rehearsal.md` lists every expected figure, including a part payment and a dispute.
 
+## Automatic follow-up
+
+Off by default. In **Settings**, choose when to remind and the amount above which you are asked first, then **Review and turn on** to see the list before anything changes. It runs once on each working day of the sample clock and uses the same checks, wording and delivery as a manual approval. A buyer you have never approved a reminder for waits for you, and so does anything that changed since you approved it. A large jump of the clock plans once, at the new time. One day schedules at most 200 reminders.
+
 ## Commands
 
 | Command | What it does |
@@ -82,7 +86,7 @@ None of this shows that a real business would be paid sooner.
 
 ## Back up and restore
 
-All records are in the `.data` folder. Stop the app, then copy that folder. To restore, stop the app, put the copy back in its place and start again.
+All records are in the `.data` folder. A newer version upgrades the database when it starts, and an older version cannot open it afterwards, so copy the folder before updating. Stop the app, then copy that folder. To restore, stop the app, put the copy back in its place and start again.
 
 ## Limits
 
