@@ -39,13 +39,20 @@ docker run -p 3000:3000 -v duepilot-data:/data duepilot
 
 `fly.toml` describes one always-on machine with a 1 GB volume. App names are global, so change `app` if `duepilot` is taken.
 
+1. Install flyctl on Windows. In PowerShell, run `iwr https://fly.io/install.ps1 -useb | iex`.
+2. Sign up, then add a card in the Fly dashboard. The Free plan's $5 of monthly usage only applies once a card is on file.
+3. Run:
+
 ```
 fly auth login
 fly apps create <name>
 fly volumes create duepilot_data --size 1 --region bom -a <name>
-fly deploy -a <name>
-fly scale count 1 -a <name>
+fly deploy --ha=false -a <name>
 ```
+
+`--ha=false` stops Fly from creating a spare machine. A spare would get its own empty disk and split the data.
+
+`fly.toml` sets `DUEPILOT_PROXY_HOPS=2`. On Fly, the rightmost `x-forwarded-for` entry is the app's own address, and the visitor comes just before it.
 
 Then work through the checklist below against `https://<name>.fly.dev`.
 

@@ -35,7 +35,7 @@ Even if the folder could be written, Vercel still does not fit this app:
 
 1. **No worker.** Reminders, the clock and follow-ups come from `worker/main.ts`, a separate process that must stay running. Vercel only runs code while a request is being answered.
 2. **No lasting disk.** Even a writable `/tmp` would lose every workspace when the instance changes.
-3. **Node version not confirmed.** `node:sqlite` needs Node 26.14 or later. I did not check which Node version Vercel uses.
+3. **Node version not confirmed.** This project needs Node 26.14 or later in the 26 series (`package.json` engines) for `node:sqlite`. I did not check which Node version Vercel uses.
 
 ## Options considered
 
@@ -53,39 +53,42 @@ Even if the folder could be written, Vercel still does not fit this app:
 | `Dockerfile` | Node 26.14.0, pinned by digest. Builds the app, then runs `scripts/run.mjs demo` (app plus worker, restarting the worker if it stops). The database lives on `/data`. Sandbox settings are fixed in the image. No database file, secret or workspace is inside the image. |
 | `scripts/container-start.sh` | Hosts mount their disk owned by root. The script gives `/data` to the `node` user, then runs everything as `node`. |
 | `.dockerignore` | Keeps `.git`, `.data`, `*.sqlite*`, `.env*`, logs, videos and the submission files out of the image. |
-| `fly.toml` | One always-on machine (`shared-cpu-1x`, 512 MB) with a volume at `/data` and a check on `/api/v1/ready`. |
+| `fly.toml` | One always-on machine (`shared-cpu-1x`, 512 MB) with a volume at `/data` and a check on `/api/v1/ready`. `DUEPILOT_PROXY_HOPS=2`, because Fly's docs say the rightmost `x-forwarded-for` entry is the app's own IP. |
 | `.env.example` | The settings a host needs. All are sandbox values. |
 | `server/api.ts` | New `GET /api/v1/ready`: 200 only when the database answers and the worker has reported in the last 6 seconds, otherwise 503. `health` is unchanged and still returns 200 with the worker's state. |
 | `tests/api.test.ts` | Regression test: ready is 503 with no worker report or a stale one, and 200 with a fresh one. |
+| `scripts/accept.cjs` | Acceptance scenarios A, B, C and E against any address, plus an optional Docker restart. |
 | `playwright.config.ts` | `DUEPILOT_EXTERNAL=1` runs the browser suite against an app that is already running, such as the container. |
 
 The live-settings guard is unchanged. `PAYMENTS=simulator`, `DELIVERY=inbox` and `LIVE_MODE=false` are set in the image and in `fly.toml`.
 
 ## Evidence
 
-Every result below is from the container, run locally with Docker 29.10.1.
+Where it ran: **container** means the final image under Docker 29.10.1 on this PC. **host** means the repository run directly with Node.
 
-| Check | Result |
-|---|---|
-| Ready after start | About 2 s. `ready` 200, worker running. Docker reports the container healthy. |
-| Disk owned by root at start | Fixed at start. `/data` becomes `node:node`, mode 700. Every process runs as `node`. |
-| Memory when idle | 94.86 MiB |
-| Browser suite against the container (`DUEPILOT_EXTERNAL=1 npx playwright test`) | 79 passed |
-| Acceptance A, full payment | ₹1,42,000 → ₹99,200, week ₹66,450, Friday ₹21,000, Ashwood ₹0. A replayed event is counted once. |
-| Acceptance B, ₹18,000 part payment | ₹1,24,000, week ₹91,250, Friday ₹45,800, Ashwood ₹24,800. The old link is closed (410). The new reminder needs review. |
-| Acceptance C, quantity dispute | No delivery. Balance stays ₹1,42,000. |
-| Acceptance E, isolation | A second visitor gets their own workspace. Another browser cannot use a buyer link. No session gives 401. `/.env`, `/.data/duepilot.sqlite` and the SQL files give 404. |
-| Acceptance E, restart | Ready again in 1 s. Same database file (same inode). Payment, delivery and cancellation all kept. |
-| Acceptance script total | 33 passed, 0 failed (`accept.cjs`, run on the final image) |
-| Cookies behind HTTPS | `Secure; HttpOnly; SameSite=Strict` |
-| Change from another origin | 403 |
-| `npm run verify` on this branch | All steps PASS. 414 tests, 110 acceptance checks (9 not run, as listed in `submission/test-results.md`), 259 variations, 10 benchmarks. |
-| `tests/api.test.ts` with the ready test | 41 passed, 0 failed |
+| Where | Check | Result |
+|---|---|---|
+| container | Ready after start | About 2 s. `ready` 200, worker running. Docker reports the container healthy. |
+| container | Disk owned by root at start | Fixed at start. `/data` becomes `node:node`, mode 700. Every process runs as `node`. |
+| container | Memory when idle | 94.86 MiB with no limit. 116 MiB and 0.09% CPU when capped at 512 MB and 1 CPU. |
+| container | Browser suite against the final image, capped at 512 MB and 1 CPU (`DUEPILOT_EXTERNAL=1 npx playwright test`) | 79 passed |
+| container | Acceptance D, imports | Covered by the browser suite's import tests (clean, mixed and fixed files). `accept.cjs` does not repeat them. |
+| container | Acceptance A, full payment | ₹1,42,000 → ₹99,200, week ₹66,450, Friday ₹21,000, Ashwood ₹0. A replayed event is counted once. |
+| container | Acceptance B, ₹18,000 part payment | ₹1,24,000, week ₹91,250, Friday ₹45,800, Ashwood ₹24,800. The old link is closed (410). The new reminder needs review. |
+| container | Acceptance C, quantity dispute | No delivery. Balance stays ₹1,42,000. |
+| container | Acceptance E, isolation | A second visitor gets their own workspace. Another browser cannot use a buyer link. No session gives 401. `/.env`, `/.data/duepilot.sqlite` and the SQL files give 404. |
+| container | Acceptance E, restart | Ready again in 1 s. Same database file (same inode). Payment, delivery and cancellation all kept. |
+| container | Acceptance script, capped at 512 MB and 1 CPU | 34 passed, 0 failed (`node scripts/accept.cjs <url> <container>`). This includes no `NaN` or `undefined` on Collections after a restart. |
+| container | Acceptance script at a quarter of a CPU, polling `ready` every second | 28 passed, 0 failed (restart not included). `ready` answered 200 on all 17 polls. |
+| host | Cookies behind HTTPS | `Secure; HttpOnly; SameSite=Strict` |
+| host | Change from another origin | 403 |
+| host | `npm run verify` on this branch, after the ready test was added | All steps PASS. 415 tests, 110 acceptance checks (9 not run, as listed in `submission/test-results.md`), 259 variations, 10 benchmarks. |
+| host | `tests/api.test.ts` with the ready test | 41 passed, 0 failed |
 
 ## Not yet done
 
 - **Hosting the container.** It needs the owner's Fly.io account. Fly's Free plan covers $5 of usage a month, and only once a card is on file. One 512 MB machine (listed at $3.69 a month) plus a 1 GB volume ($0.15 a month) comes to about $3.84 a month, inside that $5. Prices are from Fly's pricing page as read on 26 Dec 2026.
-- **Proxy hop count.** `DUEPILOT_PROXY_HOPS=1` assumes Fly's proxy adds the visitor's address last in `x-forwarded-for`. Check this after hosting: two different networks should get separate limits.
+- **Proxy hop count.** `DUEPILOT_PROXY_HOPS=2` follows Fly's request-header docs. It is not yet checked on a live app: two different networks should get separate limits.
 - **No load test.** None was run against any public address.
 - **Release steps not rerun.** `verify:fresh`, `load`, `record` and `release:pack` were not rerun on this branch.
 

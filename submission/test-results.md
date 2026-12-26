@@ -1,20 +1,20 @@
 # Test results
 
-Written by `npm run verify` from the logs of one run. Finished 2026-12-26T05:47:04.650Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
+Written by `npm run verify` from the logs of one run. Finished 2026-12-26T05:56:26.770Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
 
 | Check | Result | Seconds |
 |---|---|---|
-| install | passed | 1.1 |
-| unit | passed | 5.5 |
-| model | passed | 16 |
-| build | passed | 20.2 |
-| types | passed | 6.4 |
-| lint | passed | 51.4 |
-| browser | passed | 42.7 |
+| install | passed | 0.9 |
+| model | passed | 3.4 |
+| unit | passed | 4.1 |
+| lint | passed | 6.4 |
+| build | passed | 9.9 |
+| types | passed | 1.4 |
+| browser | passed | 40.6 |
 
 | Set | Passed | Failed | Skipped | Not run |
 |---|---|---|---|---|
-| Test functions | 414 | 0 | 0 | 0 |
+| Test functions | 415 | 0 | 0 | 0 |
 | Acceptance cases DP-001 to DP-119 | 110 | 0 | 0 | 9 |
 | Worked variations A to D | 259 | 0 | 0 | 0 |
 | Benchmarks E1 to E10 | 10 | 0 | 0 | 0 |

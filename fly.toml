@@ -1,5 +1,6 @@
 # Fly.io: one always-on machine running the app and the worker, with the SQLite file on a lasting volume.
-# Create the volume once: fly volumes create duepilot_data --size 1 --region <same region as primary_region>
+# Create the volume once: fly volumes create duepilot_data --size 1 --region bom
+# Deploy with: fly deploy --ha=false (one machine, no spare)
 # Never scale above one machine: SQLite on one volume cannot be shared.
 app = "duepilot"
 primary_region = "bom"
@@ -15,8 +16,9 @@ primary_region = "bom"
   PAYMENTS = "simulator"
   DELIVERY = "inbox"
   LIVE_MODE = "false"
-  # Fly's proxy adds the visitor's address as the last entry of x-forwarded-for.
-  DUEPILOT_PROXY_HOPS = "1"
+  # Fly's docs: the rightmost x-forwarded-for entry is the app's own Fly IP, and the visitor is just before it.
+  # Not yet checked on a live Fly app: confirm two networks get separate limits.
+  DUEPILOT_PROXY_HOPS = "2"
 
 [mounts]
   source = "duepilot_data"
