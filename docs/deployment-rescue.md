@@ -85,9 +85,28 @@ Where it ran: **container** means the final image under Docker 29.10.1 on this P
 | host | `npm run verify` on this branch, after the ready test was added | All steps PASS. 415 tests, 110 acceptance checks (9 not run, as listed in `submission/test-results.md`), 259 variations, 10 benchmarks. |
 | host | `tests/api.test.ts` with the ready test | 41 passed, 0 failed |
 
+## Hosted on Fly.io
+
+Deployed 26 Dec 2026 to **https://duepilot.fly.dev/**.
+
+- One machine (`shared-cpu-1x`, 512 MB) in Singapore (`sin`). Mumbai is not offered on this account.
+- One 1 GB volume at `/data`, shared IPv4. Deployed with `--ha=false`.
+
+| Check on https://duepilot.fly.dev | Result |
+|---|---|
+| `/`, `/api/v1/health`, `/api/v1/ready` | 200. Worker running. |
+| Open sample business | 200 |
+| Fly health check on `/api/v1/ready` | passing |
+| Machines and volumes | 1 machine, 1 volume attached, `/data` owned by `node` |
+| `node scripts/accept.cjs https://duepilot.fly.dev` (A, B, C, E without restart) | 28 passed, 0 failed |
+| Cookies | `Secure; HttpOnly; SameSite=Strict` |
+| Change from another origin | 403 |
+| HTTP | 301 to HTTPS |
+| Restart (`fly machine restart`) | Ready again in about 1 s. Same session works, its sandbox clock is kept, and the database file is the same (same inode). |
+
 ## Not yet done
 
-- **Hosting the container.** It needs the owner's Fly.io account. Fly's Free plan covers $5 of usage a month, and only once a card is on file. One 512 MB machine (listed at $3.69 a month) plus a 1 GB volume ($0.15 a month) comes to about $3.84 a month, inside that $5. Prices are from Fly's pricing page as read on 26 Dec 2026.
+- **Hosting cost.** Billed to the owner's Fly.io account. Fly's Free plan covers $5 of usage a month, and only once a card is on file. One 512 MB machine (listed at $3.69 a month) plus a 1 GB volume ($0.15 a month) comes to about $3.84 a month, inside that $5. Prices are from Fly's pricing page as read on 26 Dec 2026.
 - **Proxy hop count.** `DUEPILOT_PROXY_HOPS=2` follows Fly's request-header docs. It is not yet checked on a live app: two different networks should get separate limits.
 - **No load test.** None was run against any public address.
 - **Release steps not rerun.** `verify:fresh`, `load`, `record` and `release:pack` were not rerun on this branch.

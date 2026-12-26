@@ -1,9 +1,9 @@
 # Fly.io: one always-on machine running the app and the worker, with the SQLite file on a lasting volume.
-# Create the volume once: fly volumes create duepilot_data --size 1 --region bom
+# Create the volume once: fly volumes create duepilot_data --size 1 --region sin
 # Deploy with: fly deploy --ha=false (one machine, no spare)
 # Never scale above one machine: SQLite on one volume cannot be shared.
 app = "duepilot"
-primary_region = "bom"
+primary_region = "sin"
 
 [build]
   dockerfile = "Dockerfile"

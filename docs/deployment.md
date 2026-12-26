@@ -1,6 +1,6 @@
 # Deployment recipe
 
-**Not done.** Nothing has been hosted on the container yet. Why the Vercel address fails, and what was tested, is in [deployment-rescue.md](deployment-rescue.md).
+**Hosted** at https://duepilot.fly.dev/ since 26 Dec 2026 (one Fly.io machine in Singapore). Why the Vercel address fails, and what was tested, is in [deployment-rescue.md](deployment-rescue.md).
 
 Serverless hosts such as Vercel cannot run this app. They have no worker process and no lasting disk.
 
@@ -46,7 +46,7 @@ docker run -p 3000:3000 -v duepilot-data:/data duepilot
 ```
 fly auth login
 fly apps create <name>
-fly volumes create duepilot_data --size 1 --region bom -a <name>
+fly volumes create duepilot_data --size 1 --region sin -a <name>
 fly deploy --ha=false -a <name>
 ```
 
