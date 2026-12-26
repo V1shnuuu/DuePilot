@@ -221,3 +221,14 @@ test('the session limit cannot be dodged by inventing addresses',async()=>{
   assert.equal(await visit('someone-else'),200)
  }finally{process.env.DUEPILOT_PROXY_HOPS=hops}
 })
+test('Hosting · ready answers 503 until the worker reports, then 200',async()=>{
+ const c=client(),saved=one('SELECT * FROM pulse WHERE id=1')
+ run('DELETE FROM pulse')
+ const cold=await c.get('ready');assert.equal(cold.status,503);assert.equal(cold.error.code,'starting')
+ assert.equal((await c.get('health')).status,200)
+ run('INSERT INTO pulse VALUES(1,?,?,?)',Date.now()-7000,0,0)
+ assert.equal((await c.get('ready')).status,503)
+ run('INSERT OR REPLACE INTO pulse VALUES(1,?,?,?)',Date.now(),0,0)
+ const warm=await c.get('ready');assert.equal(warm.status,200);assert.equal(warm.data.ready,true);assert.equal(warm.data.worker,'running')
+ run('DELETE FROM pulse');if(saved)run('INSERT INTO pulse VALUES(1,?,?,?)',saved.at,saved.handled,saved.errors)
+})

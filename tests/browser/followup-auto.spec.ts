@@ -12,6 +12,8 @@ test('automatic follow-up · shows the list first, waits for a first approval, t
  await dialog.getByRole('button',{name:'Turn on'}).click()
  await expect(section.getByText('On. Due reminders are scheduled each working day')).toBeVisible()
  await expect(section.getByRole('status')).toContainText('waiting for you')
+ // The refresh streams the page title back in; scan once it is there.
+ await expect(page).toHaveTitle('Settings · DuePilot')
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([])
  // A person approves the first reminder to a buyer. From then on the next due step goes on its own.
  await schedule(page,'DP-1042',['early4']);await call(page,'demo/advance',{minutes:30})

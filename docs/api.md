@@ -12,6 +12,7 @@ Success returns `{"data": …}`. A problem returns `{"error": {"code", "message"
 | POST | `demo/reset` | owner | Close this workspace and open a fresh one. |
 | POST | `demo/role` | staff | Sample only. View the workspace as the owner or the operator. |
 | GET | `health` | anyone | App and worker status. |
+| GET | `ready` | anyone | Ready for visitors: the database answers and the worker has reported in the last 6 seconds. 503 otherwise. |
 | GET | `revision` | staff | A small change marker for open pages. |
 | GET | `collections` | staff | Portfolio totals and seven dates. Filter the first 400 results per list by q, day and sort before pagination. |
 | GET | `invoices` | staff | Search invoices. Filters: q, status, cursor. |

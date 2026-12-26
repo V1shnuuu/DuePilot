@@ -1,21 +1,21 @@
 # Test results
 
-Written by `npm run verify` from the logs of one run. Finished 2026-12-20T11:42:47.502Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
+Written by `npm run verify` from the logs of one run. Finished 2026-12-26T05:56:26.770Z. Node v26.14.0 on win32. Nothing in this file is typed by hand.
 
 | Check | Result | Seconds |
 |---|---|---|
 | install | passed | 0.9 |
-| unit | passed | 4.7 |
-| model | passed | 6.6 |
-| lint | passed | 8.4 |
-| build | passed | 12.5 |
-| types | passed | 2 |
-| browser | passed | 41.6 |
+| model | passed | 3.4 |
+| unit | passed | 4.1 |
+| lint | passed | 6.4 |
+| build | passed | 9.9 |
+| types | passed | 1.4 |
+| browser | passed | 40.6 |
 
 | Set | Passed | Failed | Skipped | Not run |
 |---|---|---|---|---|
-| Test functions | 414 | 0 | 0 | 0 |
-| Acceptance cases DP-001 to DP-119 | 117 | 0 | 0 | 2 |
+| Test functions | 415 | 0 | 0 | 0 |
+| Acceptance cases DP-001 to DP-119 | 110 | 0 | 0 | 9 |
 | Worked variations A to D | 259 | 0 | 0 | 0 |
 | Benchmarks E1 to E10 | 10 | 0 | 0 | 0 |
 
@@ -134,15 +134,15 @@ A case passes when a named automated check for it passed. That check covers the 
 | DP-107 Immutable prior record | passed | unit: the trail is ordered and cannot be edited; unit: a renamed buyer never rewrites a delivered message or a receipt |
 | DP-108 Compare across same population | passed | model: the report matches the frozen artifact and keeps the losing scenario; browser: inspect both actual mistakes and compare the same daily budgets |
 | DP-109 Missing experiment data | passed | unit: a damaged or missing artifact disables ranking without a crash |
-| DP-110 Docs claim parity | passed | scripts/pack.mjs compares every figure in the PDFs with the frozen report |
-| DP-111 Cash cycle not claimed | passed | scripts/pack.mjs scans for cash-cycle claims |
-| DP-112 Fresh setup | passed | A clean copy installed, built, ran the judge path and kept its records after a restart. |
+| DP-110 Docs claim parity | not run | scripts/pack.mjs compares every figure in the PDFs with the frozen report |
+| DP-111 Cash cycle not claimed | not run | scripts/pack.mjs scans for cash-cycle claims |
+| DP-112 Fresh setup | not run | node scripts/fresh.mjs installs and runs a clean copy |
 | DP-113 Hosted gate | not run | No hosting was authorised. The recipe is in docs/deployment.md. |
-| DP-114 Round one assets | passed | Local files exist and open. Portal submission is left to the team leader. |
-| DP-115 Prototype assets | passed | Prototype and video links are marked pending. |
-| DP-116 Video proof | passed | scripts/record.mjs filmed this build and checked the amounts on screen |
+| DP-114 Round one assets | not run | Local files exist and open. Portal submission is left to the team leader. |
+| DP-115 Prototype assets | not run | Prototype and video links are marked pending. |
+| DP-116 Video proof | not run | No recording was checked. |
 | DP-117 Mobile receipt QA | passed | browser: a long reference, a long name and paise stay whole from list to receipt |
-| DP-118 No award claims | passed | scripts/pack.mjs scans for award claims |
+| DP-118 No award claims | not run | scripts/pack.mjs scans for award claims |
 | DP-119 Final handover | not run | Needs the team leader to follow the guide. |
 
 ## Worked variations

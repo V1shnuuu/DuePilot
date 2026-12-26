@@ -5,3 +5,4 @@
 /submission/*.md text eol=lf
 /submission/*.html text eol=lf
 /tests/*.md text eol=lf
+*.sh text eol=lf
