@@ -73,6 +73,7 @@ export const routes:Route[]=[
   return {data:{role}}
  }},
  {method:'GET',path:'health',who:'anyone',about:'App and worker status.',run:()=>({data:{app:'running',...view.health()}})},
+ {method:'GET',path:'ready',who:'anyone',about:'Ready for visitors: the database answers and the worker has reported in the last 6 seconds. 503 otherwise.',run:()=>{const h=view.health();if(h.worker!=='running')throw new Problem(503,'starting','DuePilot is starting. Try again in a few seconds.');return {data:{ready:true,...h}}}},
  {method:'GET',path:'revision',who:'staff',about:'A small change marker for open pages.',run:c=>{const w=workspace(need(c.s).t);return {data:{rev:w.rev,clock:w.clock,...view.health()}}}},
  {method:'GET',path:'collections',who:'staff',about:'Portfolio totals and seven dates. Filter the first 400 results per list by q, day and sort before pagination.',run:c=>{
   const {q,day,sort}=Object.fromEntries(c.url.searchParams)
