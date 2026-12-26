@@ -1,0 +1,145 @@
+WEBVTT
+
+1
+00:00:00.241 --> 00:00:01.908
+It’s Monday morning.
+
+2
+00:00:01.928 --> 00:00:06.238
+This supplier has one lakh forty-two thousand rupees outstanding.
+
+3
+00:00:06.258 --> 00:00:09.927
+Friday alone accounts for sixty-three thousand eight hundred.
+
+4
+00:00:09.947 --> 00:00:13.413
+If you can follow up with one buyer now, who should it be?
+
+5
+00:00:13.433 --> 00:00:16.000
+Here’s how DuePilot helps you decide.
+
+6
+00:00:16.252 --> 00:00:22.081
+Ashwood Bearings has forty-two thousand eight hundred rupees due on Friday.
+
+7
+00:00:22.101 --> 00:00:29.789
+Three of its last five invoices were paid late, so its payment history moves it up the list.
+
+8
+00:00:29.809 --> 00:00:35.531
+Cove Labels is due the same day, but has no recorded payment history.
+
+9
+00:00:35.551 --> 00:00:40.439
+You can also compare the suggested order with a simple due-date list.
+
+10
+00:00:42.252 --> 00:00:49.383
+I’ll open Ashwood’s reminder and check the wording and delivery times before approving it.
+
+11
+00:00:49.403 --> 00:00:54.305
+Now I’ll move the sandbox clock forward by thirty minutes.
+
+12
+00:00:54.325 --> 00:00:59.903
+The worker delivers the first reminder to DuePilot’s internal inbox.
+
+13
+00:00:59.923 --> 00:01:03.107
+The next one is still scheduled.
+
+14
+00:01:03.127 --> 00:01:09.000
+From the inbox, we can open the same checkout view the buyer would see.
+
+15
+00:01:09.252 --> 00:01:16.265
+On the buyer’s screen, the invoice reference and full balance are visible before payment.
+
+16
+00:01:16.285 --> 00:01:18.909
+I’ll start a test payment.
+
+17
+00:01:18.929 --> 00:01:23.583
+While it’s pending, the outstanding amount stays the same.
+
+18
+00:01:23.603 --> 00:01:27.216
+Now I’ll simulate a successful payment.
+
+19
+00:01:27.236 --> 00:01:33.271
+The confirmation records forty-two thousand eight hundred rupees against Ashwood’s invoice,
+
+20
+00:01:33.291 --> 00:01:36.082
+and the receipt shows what was paid.
+
+21
+00:01:39.250 --> 00:01:45.418
+Back in Collections, Friday’s open amount is down to twenty-one thousand rupees.
+
+22
+00:01:45.438 --> 00:01:50.630
+Across all invoices, ninety-nine thousand two hundred remains.
+
+23
+00:01:50.650 --> 00:01:55.918
+Since Ashwood is settled, DuePilot cancels the next reminder.
+
+24
+00:01:55.938 --> 00:02:01.505
+If the same confirmation arrives again, it’s recognized as a duplicate.
+
+25
+00:02:01.525 --> 00:02:04.100
+The balance changes only once.
+
+26
+00:02:05.252 --> 00:02:09.466
+The Receivables report shows what’s still open.
+
+27
+00:02:09.486 --> 00:02:15.234
+Friday now has just Cove Labels, with twenty-one thousand rupees due.
+
+28
+00:02:15.254 --> 00:02:22.044
+If Cove pays half, the calculator estimates a collection of ten thousand five hundred.
+
+29
+00:02:22.064 --> 00:02:24.153
+It’s a planning view.
+
+30
+00:02:24.173 --> 00:02:29.973
+I can filter the report by buyer and export the matching invoice for review.
+
+31
+00:02:34.243 --> 00:02:38.564
+DuePilot’s model was evaluated on synthetic payment histories.
+
+32
+00:02:38.584 --> 00:02:41.512
+It beat due-date ordering in the main comparison,
+
+33
+00:02:41.532 --> 00:02:44.194
+and lost when buyer habits reversed.
+
+34
+00:02:44.214 --> 00:02:49.312
+That’s why the app shows its reasons and keeps due-date ordering available.
+
+35
+00:02:49.332 --> 00:02:53.000
+The person reviewing the queue can decide what to do next.
+
+36
+00:02:53.252 --> 00:02:57.867
+That’s DuePilot, from the first follow-up to the confirmed receipt.

@@ -71,3 +71,4 @@ Portal submission, roster, college IDs, hosting, video upload, a physical phone 
 - Committed on feature/duepilot-sandbox, proposed to main as a pull request.
 - 20 Dec 18:10 IST: owner deployed main to https://duepilot-five.vercel.app. Home loads; /api/v1/health and POST /api/v1/demo/sessions return 500. Vercel cannot run this app (needs a writable database and a separate worker).
 - 20 Dec 18:30 IST: owner chose to merge pull request 1 with the submission files rebuilt at about 18:00, and to make a 3:00 narrated video (output/demo-video/, result submission/demo-3min.mp4).
+- 20 Dec 18:50 IST: pull request 1 merged, main is 4939a46. Made submission/demo-3min.mp4 (git-ignored, exactly 3:00) and demo-3min.vtt. Rebuild from output/demo-video: voice.py, tune.py, cards.cjs, sound.py, film.cjs A 3221 and film.cjs B 3222, compose.py.
