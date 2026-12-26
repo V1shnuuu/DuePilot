@@ -4,6 +4,8 @@ DuePilot helps a small supplier decide which open invoices need attention first.
 
 This is a sandbox. The business and every buyer are fictional, messages go to an internal inbox, and payments are simulated. There is no live mode.
 
+**Try it:** https://duepilot.fly.dev. Choose **Open sample business**. No sign-up, and each visitor gets a separate workspace. The [3-minute demo video](https://youtu.be/mxuY0GHUWfI) shows the whole journey.
+
 ![The collections page](submission/images/01-queue-baseline-1440.png)
 
 Open **Invoices → [Receivables report](docs/receivables.md)** to review aging, buyer exposure, promises and payments, model collections, download records or print a customer statement.
@@ -90,8 +92,8 @@ All records are in the `.data` folder. A newer version upgrades the database whe
 
 ## Limits
 
-- Not hosted, and not connected to any bank, UPI, email or messaging service.
+- Hosted on one Fly.io machine in Singapore. Not connected to any bank, UPI, email or messaging service.
 - Phone layouts were checked in browser emulation, not on a physical phone.
 - Accessibility was checked with axe and by keyboard. Nobody has tested it with a screen reader.
 - The Tamil message is an unreviewed draft and cannot be scheduled.
-- SQLite suits one machine. `docs/deployment.md` says what hosting would need.
+- SQLite suits one machine, so the host runs exactly one. `docs/deployment.md` explains the setup, and `docs/deployment-rescue.md` explains why the earlier Vercel address failed.
