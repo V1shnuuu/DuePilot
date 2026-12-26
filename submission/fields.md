@@ -50,9 +50,9 @@ Next.js, React, TypeScript, SQLite, scikit-learn (training only) and Playwright.
 
 | Field | Value | State |
 |---|---|---|
-| Prototype URL | | Pending. The app runs locally and has not been hosted. |
-| Demo video URL | | Pending. A silent captioned recording exists locally and has not been uploaded. |
-| Repository URL | | Pending. Nothing has been pushed. |
+| Prototype URL | https://duepilot.fly.dev | Hosted on one Fly.io machine. Checked signed out on 26 Dec 2026. |
+| Demo video URL | https://youtu.be/mxuY0GHUWfI | Narrated, 3:00, public on YouTube. |
+| Repository URL | https://github.com/V1shnuuu/DuePilot | Public. |
 
 ## Files to attach
 

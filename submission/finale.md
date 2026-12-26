@@ -5,8 +5,8 @@
 | Slides, `slides.pdf` | Ready for review |
 | Ninety-second script, `walkthrough.md` | Ready for rehearsal |
 | Figures and likely questions, `rehearsal.md` | Ready |
-| Recording link | **Pending.** Not uploaded |
-| Prototype link | **Pending.** Not hosted |
+| Recording link | https://youtu.be/mxuY0GHUWfI |
+| Prototype link | https://duepilot.fly.dev |
 | Travel, roster and venue | Owned by the team |
 
 Carry the project on the presenting laptop with `npm.cmd ci` and one `npm.cmd run demo` already done. The demo then needs no network. Bring `walkthrough.mp4` on the same laptop as a labelled fallback.

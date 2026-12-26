@@ -1,69 +1,69 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:06.014
+00:00:00.000 --> 00:00:06.008
 This is DuePilot, running locally with a fictional distributor. No real message or payment leaves it.
 
 2
-00:00:06.054 --> 00:00:10.709
+00:00:06.048 --> 00:00:10.703
 ₹1,42,000 is open across eight invoices. Who needs a conversation before Friday?
 
 3
-00:00:10.749 --> 00:00:15.061
+00:00:10.743 --> 00:00:15.045
 Ashwood Bearings and Cove Labels owe ₹63,800 between them on Friday.
 
 4
-00:00:15.101 --> 00:00:21.458
+00:00:15.085 --> 00:00:21.428
 Ashwood paid three of its last five invoices late. These are the five records behind that sentence.
 
 5
-00:00:21.498 --> 00:00:28.191
+00:00:21.468 --> 00:00:28.159
 Cove is a first-time buyer. Without enough history for an estimate, DuePilot leaves this decision to the operator.
 
 6
-00:00:28.231 --> 00:00:35.593
+00:00:28.199 --> 00:00:35.559
 Using payment history moves Ashwood from third to second. A promise or a dispute keeps a buyer off this list.
 
 7
-00:00:35.633 --> 00:00:42.662
+00:00:35.599 --> 00:00:42.619
 Before anything is sent, the operator reads the exact message and both times. The second moved off a weekend.
 
 8
-00:00:42.702 --> 00:00:49.385
+00:00:42.659 --> 00:00:49.353
 Approved. The sample clock moves to 10:30, and a separate worker checks everything again before delivering one message.
 
 9
-00:00:49.425 --> 00:00:54.071
+00:00:49.393 --> 00:00:54.045
 The message is in an internal inbox. It never left this computer.
 
 10
-00:00:54.111 --> 00:00:59.780
+00:00:54.085 --> 00:00:59.749
 The buyer sees one bill, and can pay, promise a date, or report a problem.
 
 11
-00:00:59.820 --> 00:01:05.484
+00:00:59.789 --> 00:01:05.448
 The payment has a reference. While confirmation is pending, the balance stays exactly the same.
 
 12
-00:01:05.524 --> 00:01:08.815
+00:01:05.488 --> 00:01:08.784
 Only a confirmed test event creates a receipt.
 
 13
-00:01:08.855 --> 00:01:15.545
+00:01:08.824 --> 00:01:15.505
 Back at the supplier, the open balance fell once, by ₹42,800, to ₹99,200. The later reminder is cancelled.
 
 14
-00:01:15.585 --> 00:01:21.247
+00:01:15.545 --> 00:01:21.213
 Replaying the same payment event leaves the balance at ₹99,200. The receipt counts only once.
 
 15
-00:01:21.287 --> 00:01:29.674
+00:01:21.253 --> 00:01:29.641
 Does the order help? On synthetic test data, five daily picks found late invoices 75.8% of the time, against 61.4% by due date.
 
 16
-00:01:29.714 --> 00:01:36.738
+00:01:29.681 --> 00:01:36.703
 Against payment history alone the gain is unclear, and the model loses when habits reverse. Both results are shown.
 
 17
-00:01:36.778 --> 00:01:44.152
+00:01:36.743 --> 00:01:44.113
 Next comes a pilot with businesses that agree to it, to learn whether this saves time and shortens payment delays.

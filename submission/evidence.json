@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-20T11:42:47.502Z",
- "build": "Zc7OjPWgUv9tYMvxOrz2c",
+ "generated": "2026-12-26T08:15:13.355Z",
+ "build": "kppX6tWl-9E-6y6SZsvH6",
  "model": "ae3e515d6d944e4305a380db9cad62efea1ac6d3e063564697e1311e2f69b7fe",
  "figures": {
   "p5.model": "75.8%",
@@ -15,7 +15,7 @@
   "late": "1,128",
   "version": "issue-v1",
   "artifact": "ae3e515d",
-  "tests": "414"
+  "tests": "415"
  },
  "claims": [
   {
@@ -38,9 +38,9 @@
   },
   {
    "id": "tests",
-   "statement": "Automated checks: 414 passed, 0 failed, 0 skipped.",
+   "statement": "Automated checks: 415 passed, 0 failed, 0 skipped.",
    "category": "measured software",
-   "source": "Build Zc7OjPWgUv9tYMvxOrz2c",
+   "source": "Build kppX6tWl-9E-6y6SZsvH6",
    "command": "npm run verify",
    "evidence": "submission/test-results.md",
    "limit": "A check covers the stated outcome only."
@@ -101,18 +101,18 @@
   },
   {
    "id": "hosting",
-   "statement": "A public address for the prototype.",
-   "category": "pending",
-   "source": "none",
-   "command": "none",
-   "evidence": "docs/deployment.md",
-   "limit": "Hosting was not authorised."
+   "statement": "A public address for the prototype: https://duepilot.fly.dev.",
+   "category": "measured software",
+   "source": "Fly.io, one machine in Singapore",
+   "command": "node scripts/accept.cjs https://duepilot.fly.dev",
+   "evidence": "docs/deployment-rescue.md",
+   "limit": "One machine and one disk. Checked 26 Dec 2026."
   },
   {
    "id": "video",
    "statement": "A silent captioned recording of the running app.",
    "category": "measured software",
-   "source": "Build Zc7OjPWgUv9tYMvxOrz2c, 105 seconds",
+   "source": "Build kppX6tWl-9E-6y6SZsvH6, 105 seconds",
    "command": "npm run record",
    "evidence": "submission/walkthrough.md",
    "limit": "Local file. Not uploaded."
@@ -285,7 +285,7 @@
   {
    "gate": "10. Clean setup and local handoff",
    "result": "Met locally",
-   "proof": "[Leader checklist](leader-checklist.md). Hosting and independent leader rehearsal remain open.",
+   "proof": "[Leader checklist](leader-checklist.md). Hosted on Fly.io. Independent leader rehearsal remains open.",
    "cases": [
     "DP-005",
     "DP-112",

@@ -152,7 +152,7 @@ const claims=[
  ['payment','Payments and messages are simulated inside the app.','simulated','Payment simulator and internal inbox','npm run demo','docs/architecture.md','No provider, bank or messaging service was used.'],
  ['price','A ₹799 plan could leave ₹439 a month before acquisition and fixed costs.','hypothesis','Cost sketch','none','submission/validation.md','Every input is assumed.'],
  ['value','DuePilot may save staff time and shorten payment delays.','pending','Two-cycle pilot','none','submission/validation.md','Not tested with any business.'],
- ['hosting','A public address for the prototype.','pending','none','none','docs/deployment.md','Hosting was not authorised.'],
+ ['hosting','A public address for the prototype: https://duepilot.fly.dev.','measured software','Fly.io, one machine in Singapore','node scripts/accept.cjs https://duepilot.fly.dev','docs/deployment-rescue.md','One machine and one disk. Checked 26 Dec 2026.'],
  ['video','A silent captioned recording of the running app.',film?'measured software':'pending',film?'Build '+film.build+', '+film.seconds+' seconds':'none','npm run record','submission/walkthrough.md','Local file. Not uploaded.'],
 ].map(([id,statement,category,source,command,evidence,limit])=>({id,statement,category,source,command,evidence,limit}))
 const need=[
@@ -172,7 +172,7 @@ const gates=[
  ['7. Confirmed captures change the ledger once',range(87,102),'[Settlement variations](../tests/settlement.test.ts) and [receipt](images/07-receipt-390.png).'],
  ['8. Scoped checkout, closed links and workspace reset',[6,7,33,37,96,97,104],'[Buyer isolation](../tests/api.test.ts), [stale tab](../tests/browser/regress.spec.ts) and [reset](../tests/browser/records.spec.ts).'],
  ['9. Figures across the app and submission',[66,87,106,110,111,116,118],'[Screenshots](images/index.md), [ledger totals](rehearsal.md#full-payment) and [PDF checks](../scripts/pack.mjs).'],
- ['10. Clean setup and local handoff',[5,112,114,115,116],'[Leader checklist](leader-checklist.md). Hosting and independent leader rehearsal remain open.'],
+ ['10. Clean setup and local handoff',[5,112,114,115,116],'[Leader checklist](leader-checklist.md). Hosted on Fly.io. Independent leader rehearsal remains open.'],
 ]
 function writeEvidence(results){
  const status=new Map(results.acceptance.items.map(({id,status})=>[id,status]))
@@ -280,8 +280,10 @@ for(const [f,text] of Object.entries(texts)){
 }
 for(const f of files.filter(f=>f.endsWith('.md')))for(const m of texts[f].matchAll(/\]\(([^)#:]+)\)/g))if(!existsSync(join(dirname(f),m[1])))fail('assets',f+' links to a missing file: '+m[1])
 for(const m of slides.matchAll(/src="([^"]+)"/g))if(!existsSync(join('submission',m[1])))fail('assets','The slides miss '+m[1])
-const pending=['fields.md','prototype.md','finale.md'].every(f=>/Pending/.test(texts['submission/'+f]))&&!Object.entries(texts).some(([f,x])=>f.startsWith('submission/')&&/https?:\/\/(?!127\.0\.0\.1|reskilll\.com\/discover\b)/.test(x)&&!f.endsWith('slides.html'))
-if(!pending)fail('links','A link looks finished but was never verified')
+// Only links that were opened signed out may appear in the submission.
+const verified=['https://duepilot.fly.dev','https://youtu.be/mxuY0GHUWfI','https://github.com/V1shnuuu/DuePilot']
+const unverified=Object.entries(texts).filter(([f])=>f.startsWith('submission/')&&!f.endsWith('slides.html')).flatMap(([f,x])=>(x.match(/https?:\/\/[^\s)|`>"'<]+/g)||[]).map(u=>u.replace(/[.,;]+$/,'').replace(/\/$/,'')).filter(u=>!u.startsWith('http://127.0.0.1')&&u!=='https://reskilll.com/discover'&&!verified.includes(u)).map(u=>f+': '+u))
+if(unverified.length)fail('links','A link was never verified: '+unverified.join(', '))
 const fields=Object.fromEntries([...texts['submission/fields.md'].replaceAll('\r\n','\n').matchAll(/^## (.+)\n\n([\s\S]*?)(?=\n## |$(?![\s\S]))/gm)].map(m=>[m[1],m[2].trim().length]))
 const video=film&&existsSync('submission/walkthrough.mp4')?film.build===build?'passed':'not run':'not run'
 const ok=k=>problems.some(x=>x.kind===k)?'failed':'passed'
